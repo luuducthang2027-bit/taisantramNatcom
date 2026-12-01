@@ -1387,12 +1387,13 @@ async function bcCnEd(G,Z,b){if(!BCD)BCD=await bcData(G,Z);if(!b){$('#bcB').inne
 
 /* ===== TRA SERIAL (chỉ admin) ===== */
 const SERX={k:'',m:null,info:null,out:null};
-async function serLoad(){if(SERX.m)return SERX;ld('Đang tải danh sách serial…');const x=await ST.get('serial');ld('');if(!x)return null;
+async function serLoad(){if(SERX.m)return SERX;ld('Đang tải danh sách serial…');const x=await ST.get('serial');ld('');if(!x)return null;const B=serBuild(x);SERX.m=B.m;SERX.info=B.info;return SERX}
+function serBuild(x){
  const m=new Map();for(const ln of x.L.split('\n')){const p=ln.split('\t');const k=serK(p[0]);const v=[p[0],+p[1],+p[2],+p[3],p[4]||'',p[5]==='L'];const o=m.get(k);if(o)o.push(v);else m.set(k,[v])}
- SERX.m=m;SERX.info={d:x.d,file:x.file,n:x.L?x.L.split('\n').length:0,R:x.R,C:x.C,W:x.W};return SERX}
+ return{m,info:{d:x.d,file:x.file,n:x.L?x.L.split('\n').length:0,R:x.R,C:x.C,W:x.W}}}
 const serK=s=>String(s).trim().toUpperCase().replace(/\s+/g,'');
-function serLook(list){const I=SERX.info,out=[];
- for(const sn of list){const hit=SERX.m.get(serK(sn));if(!hit){out.push({sn,code:'',name:'',cab:'',site:'',br:'',mgr:'',note:'Không tìm thấy trong file tài sản'});continue}
+function serLook(list,X){X=X||SERX;const I=X.info,out=[];
+ for(const sn of list){const hit=X.m.get(serK(sn));if(!hit){out.push({sn,code:'',name:'',cab:'',site:'',br:'',mgr:'',note:'Không tìm thấy trong file tài sản'});continue}
   for(const[s0,ri,ci,wi,mg,lq]of hit){const raw=I.R[ri]||'',code=I.C[ci]||'',wh=I.W[wi]||'';const z=raw?res(raw):null;const site=z?z.s.replace(/\*$/,''):'';
    let br=z&&z.b!=='?'?z.b:'';if(!raw&&wh)br=whBr(wh)||'';
    const note=!raw?(wh?'Đang ở kho '+wh:'Chưa gán trạm'):(z&&(z.k==='guess'||z.k==='unk')?'Mã trạm chưa có trong danh sách trạm':'')+(hit.length>1?(z&&(z.k==='guess'||z.k==='unk')?'; ':'')+'Serial trùng '+hit.length+' dòng':'');
@@ -1413,14 +1414,14 @@ async function vSer(){const el=$('#p-ser');
  ${o?`<div class="gap"></div><div class="k">${kpi('Serial tra',o.n,o.file||'','o')}${kpi('Tìm thấy',o.found,o.n?nf0.format(o.found/o.n*100)+'%':'','g')}${kpi('Không tìm thấy',o.n-o.found,'','w')}${kpi('Serial trùng',o.dup,'xuất hiện nhiều dòng')}</div>
  <div class="card"><h3>Kết quả <span class="r"><button class="btn s p" type="button" id="srX">Tải file kết quả (.xlsx)</button></span></h3>${tbl('srt',[{h:'Serial',k:'sn',l:1},{h:'Mã hàng',k:'code',l:1},{h:'Tên hàng',k:'name',l:1},{h:'Mã tủ',k:'cab',l:1},{h:'Mã trạm',k:'site',l:1,f:x=>x.site?`<a href="#" data-go="st:${esc(x.site)}">${esc(x.site)}</a>`:''},{h:'Chi nhánh',k:'br',l:1},{h:'Người đứng tên',k:'mgr',l:1},{h:'Ghi chú',k:'note',l:1,f:x=>x.note?`<span class="${/Không tìm/.test(x.note)?'red':'mu'}">${esc(x.note)}</span>`:''}],o.rows,{h:560})}</div>`:''}`;
  const run=async(list,file)=>{if(!list.length){toast('Không có serial nào');return}ld('Đang tra '+list.length+' serial…');await new Promise(r=>setTimeout(r,30));const rows=serLook(list);ld('');
-  const found=list.filter(s=>SERX.m.has(serK(s))).length,dup=list.filter(s=>(SERX.m.get(serK(s))||[]).length>1).length;SERX.out={rows,n:list.length,found,dup,file};vSer()};
+  SERX.out=serSum(rows,list,SERX,file);vSer()};
  $('#srF').onchange=async e=>{const f=e.target.files[0];if(f)run(await serRead(f),f.name)};
  const dp=$('#srDrop');dp.ondragover=e=>{e.preventDefault();dp.classList.add('on')};dp.ondragleave=()=>dp.classList.remove('on');dp.ondrop=async e=>{e.preventDefault();dp.classList.remove('on');const f=e.dataTransfer.files[0];if(f)run(await serRead(f),f.name)};
  $('#srGo').onclick=()=>run($('#srT').value.split(/[\r\n,;\t]+/).map(s=>s.trim()).filter(Boolean),'dán tay');
- if(o)$('#srX').onclick=()=>{const wb=XLSX.utils.book_new();addSheet(wb,'Ket_qua',[['Serial','Mã hàng','Tên hàng','Mã tủ','Mã trạm','Chi nhánh','Người đứng tên','Ghi chú'],...o.rows.map(r=>[r.sn,r.code,r.name,r.cab,r.site,r.br,r.mgr,r.note])],[22,10,46,14,12,10,26,34]);XLSX.writeFile(wb,'Tra_serial_'+I.d+'.xlsx')}}
+ if(o)$('#srX').onclick=()=>serXls(o)}
 
-async function serAuto(list,name){if(!S.admin){adminLogin(()=>serAuto(list,name));return}const X=await serLoad();if(!X){toast('Chưa có danh sách serial: nạp lại file Tổng tài sản trạm kỳ mới nhất trước',6000);return}
- const rows=serLook(list),found=list.filter(s=>SERX.m.has(serK(s))).length,dup=list.filter(s=>(SERX.m.get(serK(s))||[]).length>1).length;SERX.out={rows,n:list.length,found,dup,file:name};show('ser')}
+function serSum(rows,list,X,file){const f=list.filter(s=>X.m.has(serK(s))).length;return{rows,n:list.length,found:f,dup:list.filter(s=>(X.m.get(serK(s))||[]).length>1).length,file,d:X.info.d,site:rows.filter(r=>r.site).length,wh:rows.filter(r=>/kho/.test(r.note)).length,liq:rows.filter(r=>/thanh lý/.test(r.note)).length}}
+function serXls(o){const wb=XLSX.utils.book_new();addSheet(wb,'Ket_qua',[['Serial','Mã hàng','Tên hàng','Mã tủ','Mã trạm','Chi nhánh','Người đứng tên','Ghi chú'],...o.rows.map(r=>[r.sn,r.code,r.name,r.cab,r.site,r.br,r.mgr,r.note])],[22,10,46,14,12,10,26,34]);XLSX.writeFile(wb,'Tra_serial_'+String(o.file||'').replace(/\.[^.]+$/,'').replace(/^[0-9a-f]{8}-/,'')+'_'+(o.d||'')+'.xlsx')}
 
 /* ===== NẠP DỮ LIỆU ===== */
 const IMP={items:[],busy:false,master:null,
@@ -1435,7 +1436,12 @@ const IMP={items:[],busy:false,master:null,
     else if(it.t==='mau'){const rs=d.rs||(await it.f.text()).split(/\r?\n/).filter(Boolean).map(csvSplit);r=parseMau(rs);this.master.mau=r.data}
     else if(it.t==='sup'){r=parseSup(d.wb,d.sn);const m=new Map((this.master.fix||[]).map(x=>[x[0],x]));for(const x of r.data||[])m.set(x[0],x);this.master.fix=[...m.values()]}
     else if(it.t==='norm')r=parseNorm(d.rs);
-    else if(it.t==='ser'){r={lvl:'ok',L:[['ok',`${d.list.length.toLocaleString('vi-VN')} serial – đây là file tra cứu, không phải dữ liệu nạp. Tool đã tra và mở tab Tra serial.`]],data:null};it.saved=true;setTimeout(()=>serAuto(d.list,it.name),50)}
+    else if(it.t==='ser'){it.saved=true;
+     if(!S.admin)r={lvl:'err',L:[['err','Tra serial chỉ dành cho admin: đăng nhập admin rồi nạp lại file.']]};
+     else{const src=this.items.filter(x=>x.t==='asset'&&x.r&&x.r.ser).map(x=>x.r.ser).sort((p,q)=>p.d<q.d?1:-1)[0];const X=src?serBuild(src):await serLoad();
+      if(!X)r={lvl:'err',L:[['err','Chưa có danh sách serial trên hệ thống. Nạp file Tổng tài sản trạm kỳ mới nhất (cùng lúc với file serial, hoặc nạp và lưu trước) rồi nạp lại file serial.']]};
+      else{const o=serSum(serLook(d.list,X),d.list,X,it.name);it.serOut=o;if(!src)SERX.out=o;
+       r={lvl:o.found?'ok':'warn',L:[['ok',`Tra ${o.n.toLocaleString('vi-VN')} serial theo dữ liệu tài sản ngày ${vnd(o.d)}: tìm thấy ${o.found} (đang ở trạm ${o.site}, ở kho ${o.wh}, đã thanh lý ${o.liq})`]].concat(o.n-o.found?[['warn',`${o.n-o.found} serial không có trong file tài sản`]]:[]).concat(o.dup?[['info',`${o.dup} serial xuất hiện nhiều dòng`]]:[])}}}}
     else if(it.t==='gk'){r=parseGK(d.rs);if(r.data){GKROWS=r.data.rows;buildR(this.master)}}
     else if(it.t==='asset')r=await parseAsset(it.f,(p,n)=>{it.prog=`Đang đọc ${nf0.format(p*100)}% · ${n.toLocaleString('vi-VN')} dòng`;this.render()});
     else if(it.t==='x'||it.t==='w')r=parseMov(it.t,d.rs);
@@ -1445,10 +1451,11 @@ const IMP={items:[],busy:false,master:null,
   /* đọc lại file nạp trước danh sách trạm để tính lại mã chưa gán */
  }finally{this.busy=false;this.render()}},
  render(){const el=$('#impList');if(!el)return;const its=this.items;
-  el.innerHTML=its.map((it,i)=>`<div class="rp"><div><b>${esc(it.name)}</b><span class="mu">${(it.size/1048576).toFixed(1)} MB</span>${it.t?`<span class="tag info">${LBL[it.t]}</span>`:''}${it.st!=='done'?`<span class="tag info">${it.prog||(it.st==='wait'?'Chờ':it.st==='detect'?'Đang nhận dạng…':'Đang đọc…')}</span>`:`<span class="tag ${it.lvl}">${it.lvl==='ok'?'Đạt':it.lvl==='warn'?'Cảnh báo':'Lỗi'}</span>`}${it.saved?'<span class="tag ok">Đã lưu</span>':''}<button class="btn s" type="button" style="margin-left:auto" data-rm="${i}">Bỏ</button></div>
-   ${it.L.length?`<ul>${it.L.map(([l,t])=>`<li class="${l}">${t}</li>`).join('')}</ul>`:''}${it.t==='plan'&&it.r&&it.r.data&&!it.saved?planForm(it,i):''}</div>`).join('');
+  el.innerHTML=its.map((it,i)=>`<div class="rp"><div><b>${esc(it.name)}</b><span class="mu">${(it.size/1048576).toFixed(1)} MB</span>${it.t?`<span class="tag info">${LBL[it.t]}</span>`:''}${it.st!=='done'?`<span class="tag info">${it.prog||(it.st==='wait'?'Chờ':it.st==='detect'?'Đang nhận dạng…':'Đang đọc…')}</span>`:`<span class="tag ${it.lvl}">${it.lvl==='ok'?'Đạt':it.lvl==='warn'?'Cảnh báo':'Lỗi'}</span>`}${it.saved&&it.t!=='ser'?'<span class="tag ok">Đã lưu</span>':''}<button class="btn s" type="button" style="margin-left:auto" data-rm="${i}">Bỏ</button></div>
+   ${it.L.length?`<ul>${it.L.map(([l,t])=>`<li class="${l}">${t}</li>`).join('')}</ul>`:''}${it.t==='plan'&&it.r&&it.r.data&&!it.saved?planForm(it,i):''}${it.serOut?`<div style="display:flex;gap:8px;margin-top:8px"><button class="btn p s" type="button" data-sx="${i}">Tải file kết quả (.xlsx)</button><button class="btn s" type="button" data-sv="${i}">Xem chi tiết</button></div>`:''}</div>`).join('');
   const can=its.some(i=>i.st==='done'&&i.lvl!=='err'&&!i.saved);$('#impSave').disabled=!can||this.busy;$('#impSave').textContent=S.admin?'Lưu vào dữ liệu':'Đăng nhập admin để lưu';
   $$('[data-rm]').forEach(b=>b.onclick=()=>{const x=its.splice(+b.dataset.rm,1)[0];if(x&&x.t==='gk'&&!x.saved){GKROWS=D.gk?D.gk.rows:null;buildR(IMP.master||D.master)}if(!its.length)buildR(D.master);this.render()});
+  $$('[data-sx]').forEach(x=>x.onclick=()=>serXls(its[+x.dataset.sx].serOut));$$('[data-sv]').forEach(x=>x.onclick=()=>{SERX.out=its[+x.dataset.sv].serOut;show('ser')});
   $$('[data-pdc]').forEach(x=>x.oninput=()=>{its[+x.dataset.pdc].dc=x.value.trim()});
   $$('[data-pdir]').forEach(x=>x.onchange=()=>{const[i,j]=x.dataset.pdir.split(':');its[+i].r.data.items[+j].dir=x.value});
   $$('[data-pex]').forEach(x=>x.onchange=()=>{const[i,j]=x.dataset.pex.split(':');its[+i].r.data.items[+j].ex=!x.checked});
