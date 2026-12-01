@@ -154,6 +154,7 @@ header{top:52px}.srch input{width:160px}main{padding:10px}.g2,.g3{grid-template-
 .pv.on{opacity:1}.pv .pt{font-style:italic;font-weight:500}.pv .pq{color:var(--acc,#F7941D);font-size:16px;margin:0 5px;font-weight:700}.pv small{display:block;font-size:11px;color:var(--mut);font-style:italic}
 @media(max-width:700px){.pv{font-size:12.5px}}
 header h1{flex:1 0 100%;margin:0}
+.pv .pl{color:var(--acc,#F7941D);font-weight:600;font-size:12.5px;margin-right:2px;letter-spacing:.2px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head><body>
@@ -1504,7 +1505,7 @@ function pvLoad(){try{const x=JSON.parse(localStorage.getItem('tts_pv')||'null')
 function pvShuffle(){const last=PVX.o.length?PVX.o[PVX.o.length-1]:-1;const o=PWV.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}if(o[0]===last)[o[0],o[1]]=[o[1],o[0]];PVX.o=o;PVX.k=0}
 function pvNext(){if(PVX.k>=PVX.o.length)pvShuffle();PVX.i=PVX.o[PVX.k++];try{localStorage.setItem('tts_pv',JSON.stringify({o:PVX.o,k:PVX.k}))}catch(e){}}
 function pvShow(step){const el=$('#pv');if(!el)return;if(step)pvNext();const p=PWV[PVX.i],l=S.lang==='en'?2:S.lang==='ht'?0:1;
- el.classList.remove('on');setTimeout(()=>{el.innerHTML=`<span class="pq">❝</span><span class="pt">${esc(p[l])}</span><span class="pq">❞</span>${l!==0?`<small>${esc(p[0])}</small>`:''}`;el.title=S.lang==='en'?'Haitian proverb · click for the next one':S.lang==='ht'?'Pwovèb ayisyen · klike pou wè lòt la':'Châm ngôn Haiti · bấm để xem câu khác';el.classList.add('on')},180)}
+ el.classList.remove('on');setTimeout(()=>{el.innerHTML=`<b class="pl">${S.lang==='en'?'Haitian proverb:':S.lang==='ht'?'Pwovèb ayisyen:':'Châm ngôn Haiti:'}</b><span class="pq">❝</span><span class="pt">${esc(p[l])}</span><span class="pq">❞</span>${l!==0?`<small>${esc(p[0])}</small>`:''}`;el.title=S.lang==='en'?'Haitian proverb · click for the next one':S.lang==='ht'?'Pwovèb ayisyen · klike pou wè lòt la':'Châm ngôn Haiti · bấm để xem câu khác';el.classList.add('on')},180)}
 function pvInit(){const el=$('#pv');if(!el)return;pvLoad();el.onclick=()=>{pvShow(1);clearInterval(PVX.t);PVX.t=setInterval(()=>pvShow(1),15000)};pvShow(1);PVX.t=setInterval(()=>pvShow(1),15000)}
 
 /* ===== NẠP DỮ LIỆU ===== */
