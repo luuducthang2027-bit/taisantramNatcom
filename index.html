@@ -1398,7 +1398,7 @@ function serLook(list,X){X=X||SERX;const I=X.info,out=[];
    let br=z&&z.b!=='?'?z.b:'';if(!raw&&wh)br=whBr(wh)||'';
    const note=!raw?(wh?'Đang ở kho '+wh:'Chưa gán trạm'):(z&&(z.k==='guess'||z.k==='unk')?'Mã trạm chưa có trong danh sách trạm':'')+(hit.length>1?(z&&(z.k==='guess'||z.k==='unk')?'; ':'')+'Serial trùng '+hit.length+' dòng':'');
    const nt=[lq?'Đã thanh lý':'',note].filter(Boolean).join('; ');
-   out.push({sn:s0,code,name:(D.names[code]||[''])[0],cab:raw&&raw!==site?raw:'',site,br,mgr:mg,note:nt})}}
+   out.push({sn:s0,code,name:((X.names&&X.names[code])||D.names[code]||[''])[0],cab:raw&&raw!==site?raw:'',site,br,mgr:mg,note:nt})}}
  return out}
 async function serRead(f){const ab=await f.arrayBuffer();const wb=XLSX.read(ab,{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];const rs=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
  const L=rs.map(r=>String(r[0]??'').trim()).filter(Boolean);if(L.length&&/serial|s\/n|^sn$|số serial|so serial/i.test(L[0]))L.shift();return L}
@@ -1421,7 +1421,9 @@ async function vSer(){const el=$('#p-ser');
  if(o)$('#srX').onclick=()=>serXls(o)}
 
 function serSum(rows,list,X,file){const f=list.filter(s=>X.m.has(serK(s))).length;return{rows,n:list.length,found:f,dup:list.filter(s=>(X.m.get(serK(s))||[]).length>1).length,file,d:X.info.d,site:rows.filter(r=>r.site).length,wh:rows.filter(r=>/kho/.test(r.note)).length,liq:rows.filter(r=>/thanh lý/.test(r.note)).length}}
-function serXls(o){const wb=XLSX.utils.book_new();addSheet(wb,'Ket_qua',[['Serial','Mã hàng','Tên hàng','Mã tủ','Mã trạm','Chi nhánh','Người đứng tên','Ghi chú'],...o.rows.map(r=>[r.sn,r.code,r.name,r.cab,r.site,r.br,r.mgr,r.note])],[22,10,46,14,12,10,26,34]);XLSX.writeFile(wb,'Tra_serial_'+String(o.file||'').replace(/\.[^.]+$/,'').replace(/^[0-9a-f]{8}-/,'')+'_'+(o.d||'')+'.xlsx')}
+const serEn=t=>String(t||'').split('; ').filter(Boolean).map(x=>x==='Không tìm thấy trong file tài sản'?'Not found in asset file':x==='Đã thanh lý'?'Liquidated':x==='Chưa gán trạm'?'Not assigned to a site':x==='Mã trạm chưa có trong danh sách trạm'?'Site code not in site list':/^Đang ở kho /.test(x)?'In warehouse '+x.slice(11):/^Serial trùng /.test(x)?'Duplicate serial ('+x.replace(/\D+/g,'')+' rows)':x).join('; ');
+const nameEn=n=>{const p=String(n||'').split('|');return(p.length>1?p.slice(1).join('|'):p[0]).trim()};
+function serXls(o){const wb=XLSX.utils.book_new();const aoa=[['Serial','Item code','Item name','Cabinet code','Site code','Branch','Holder','Note'],...o.rows.map(r=>[r.sn,r.code,nameEn(r.name),r.cab,r.site,r.br,r.mgr,serEn(r.note)])];const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[22,10,46,14,12,10,26,34].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,'Result');XLSX.writeFile(wb,'Serial_lookup_'+String(o.file||'').replace(/\.[^.]+$/,'').replace(/^[0-9a-f]{8}-/,'')+'_'+(o.d||'')+'.xlsx')}
 
 /* ===== NẠP DỮ LIỆU ===== */
 const IMP={items:[],busy:false,master:null,
@@ -1438,7 +1440,7 @@ const IMP={items:[],busy:false,master:null,
     else if(it.t==='norm')r=parseNorm(d.rs);
     else if(it.t==='ser'){it.saved=true;
      if(!S.admin)r={lvl:'err',L:[['err','Tra serial chỉ dành cho admin: đăng nhập admin rồi nạp lại file.']]};
-     else{const src=this.items.filter(x=>x.t==='asset'&&x.r&&x.r.ser).map(x=>x.r.ser).sort((p,q)=>p.d<q.d?1:-1)[0];const X=src?serBuild(src):await serLoad();
+     else{const sa=this.items.filter(x=>x.t==='asset'&&x.r&&x.r.ser).sort((p,q)=>p.r.ser.d<q.r.ser.d?1:-1)[0],src=sa&&sa.r.ser;const X=src?Object.assign(serBuild(src),{names:sa.r.names}):await serLoad();
       if(!X)r={lvl:'err',L:[['err','Chưa có danh sách serial trên hệ thống. Nạp file Tổng tài sản trạm kỳ mới nhất (cùng lúc với file serial, hoặc nạp và lưu trước) rồi nạp lại file serial.']]};
       else{const o=serSum(serLook(d.list,X),d.list,X,it.name);it.serOut=o;if(!src)SERX.out=o;
        r={lvl:o.found?'ok':'warn',L:[['ok',`Tra ${o.n.toLocaleString('vi-VN')} serial theo dữ liệu tài sản ngày ${vnd(o.d)}: tìm thấy ${o.found} (đang ở trạm ${o.site}, ở kho ${o.wh}, đã thanh lý ${o.liq})`]].concat(o.n-o.found?[['warn',`${o.n-o.found} serial không có trong file tài sản`]]:[]).concat(o.dup?[['info',`${o.dup} serial xuất hiện nhiều dòng`]]:[])}}}}
