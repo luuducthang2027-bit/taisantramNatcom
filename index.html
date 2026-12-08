@@ -170,6 +170,9 @@ html[lang="ht"] .menu a[data-tab="kk"]::after,html[lang="ht"] .menu a[data-tab="
 .menu a.on[data-tab="kk"],.menu a.on[data-tab="kkbc"]{animation:kkGlow 1.2s ease-in-out infinite;background:var(--acc);color:#fff}
 @media (prefers-reduced-motion:reduce){.menu a[data-tab="kk"],.menu a[data-tab="kkbc"]{animation:none;background:#F7941D33}}
 .bcp .bcpb{height:26px;margin:34px -50px;background:#E9EBEF;border-top:1px dashed #9AA3B2;border-bottom:1px dashed #9AA3B2;position:relative}.bcp .bcpb::after{content:'— trang mới —';position:absolute;left:50%;top:5px;transform:translateX(-50%);font:11px Arial;color:#7A8699}
+/* tab kiểm kê: bỏ chọn kỳ và chi nhánh chung (không liên quan) */
+body[data-tab="kk"] #gfl>label[for="fA"],body[data-tab="kk"] #fA,body[data-tab="kk"] #gfl>label[for="fB"],body[data-tab="kk"] #fB,body[data-tab="kk"] #fBr,
+body[data-tab="kkbc"] #gfl>label[for="fA"],body[data-tab="kkbc"] #fA,body[data-tab="kkbc"] #gfl>label[for="fB"],body[data-tab="kkbc"] #fB,body[data-tab="kkbc"] #fBr{display:none}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head><body>
@@ -2477,7 +2480,7 @@ const TABS=[['Tổng quan',[['dash','Tổng quan','So sánh tài sản trạm gi
 const TMAP=new Map(TABS.flatMap(([,l])=>l.map(t=>[t[0],t])));
 function menu(){$('#menu').innerHTML=TABS.map(([g,l])=>`<h6>${g}</h6>`+l.filter(t=>(t[0]!=='bc'&&t[0]!=='ser'&&t[0]!=='kkbc')||S.admin).map(([k,n])=>`<a href="#${k}" data-tab="${k}" class="${S.tab===k?'on':''}">${n}${k==='plan'&&D.idx.plans.length?`<span class="bd">${D.idx.plans.length}</span>`:''}</a>`).join('')).join('');
  $$('#menu a').forEach(a=>a.onclick=e=>{e.preventDefault();show(a.dataset.tab)})}
-async function show(k){if(!TMAP.has(k))k='dash';S.tab=k;try{history.replaceState(null,'','#'+k)}catch(e){}const t=TMAP.get(k);
+async function show(k){if(!TMAP.has(k))k='dash';S.tab=k;document.body.dataset.tab=k;try{history.replaceState(null,'','#'+k)}catch(e){}const t=TMAP.get(k);
  $$('.pg').forEach(p=>p.classList.toggle('on',p.id==='p-'+k));$$('#menu a').forEach(a=>a.classList.toggle('on',a.dataset.tab===k));
  $('#pt').innerHTML=esc(t[1])+`<small>${esc(t[2])}${S.B?` · ${S.A?vnd(S.A)+' → ':''}${vnd(S.B)}`:''} · ${uName()}${S.unit==='USD'?' (tỷ giá '+nf2.format(S.cfg.rate)+')':''}</small>`;
  $('#gfl').classList.toggle('hide',k==='imp');
