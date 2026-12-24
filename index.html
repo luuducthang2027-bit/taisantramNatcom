@@ -1048,6 +1048,8 @@ async function detect(f){const n=f.name.toLowerCase();
   if(hdrAt(rs,['station code','staff name'])>=0)return{t:'gk',wb,sn,rs};
   if(rs.slice(0,5).some(r=>{const h=r.map(lc).join('|');return h.includes('xác nhận')&&h.includes('mã trạm')}))return{t:'kk',wb};
   if(hdrAt(rs,['stock out','equipment code'])>=0)return{t:'x',wb,sn,rs};
+  if(hdrAt(rs,['ware house','product name','code','amount'])>=0)return{t:'x',wb,sn,rs};
+  if(hdrAt(rs,['import warehouse','equipment code','quantity real import'])>=0)return{t:'w',wb,sn,rs};
   if(hdrAt(rs,['stock import','equipment code'])>=0)return{t:'w',wb,sn,rs};
   if(/ma_chua_gan/i.test(sn)||hdrAt(rs,['mã trong file'])>=0)return{t:'sup',wb,sn:wb.SheetNames.find(s=>/ma_chua_gan/i.test(s))||sn};
   if(rs.slice(0,8).some(r=>r.some(c=>/định mức|dinh muc|\bnorm\b/i.test(String(c)))))return{t:'norm',wb,sn,rs};
@@ -1134,8 +1136,22 @@ async function parseAsset(f,prog){const A=new Map(),M=new Map(),G={},names={};co
 /* --- phiếu xuất / thu hồi --- */
 const SKIP_X=/transfer|chuyển kho|lost|mất an toàn|internal|nội bộ|debit|báo nợ|customer|khách hàng|warranty|bảo hành/i;
 function periodOf(rs){for(const r of rs.slice(0,12))for(const c of r){const m=/from date\s*(\d+)\s*month\s*(\d+)\s*year\s*(\d{4})\s*to date\s*(\d+)\s*month\s*(\d+)\s*year\s*(\d{4})/i.exec(String(c));
- if(m)return[m[3]+'-'+p2(m[2])+'-'+p2(m[1]),m[6]+'-'+p2(m[5])+'-'+p2(m[4])]}return null}
-function parseMov(t,rs){const hi=hdrAt(rs,[t==='x'?'stock out':'stock import','equipment code']);const R0=objRows(rs,hi);
+ if(m)return[m[3]+'-'+p2(m[2])+'-'+p2(m[1]),m[6]+'-'+p2(m[5])+'-'+p2(m[4])];
+  const k=/from\s*:?\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*to\s*:?\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i.exec(String(c));if(k)return[k[3]+'-'+p2(k[2])+'-'+p2(k[1]),k[6]+'-'+p2(k[5])+'-'+p2(k[4])]}return null}
+/* mẫu báo cáo mới của WMS: STOCK OUT SUMMARY REPORT / REPORT GENERAL STOCK IN → đổi tên cột về mẫu cũ */
+function movNorm(t,rs){let hi=hdrAt(rs,[t==='x'?'stock out':'stock import','equipment code']);if(hi>=0)return{hi,R0:objRows(rs,hi),fmt:0};
+ if(t==='x'){hi=hdrAt(rs,['ware house','product name','code','amount']);if(hi<0)return null;const h=rs[hi].map(lc),h1=(rs[hi+1]||[]).map(lc);
+  const M={'ware house':'stock out','date':'date out','product name':'equipment name','code':'equipment code','amount':'cash total','construction':'construction code','address':'group receiver'};
+  const iq=h1.indexOf('reality')>=0?h1.indexOf('reality'):h.indexOf('quantity');
+  const H=h.map((k,j)=>j===iq?'quantity real export':(M[k]||k));
+  return{hi,R0:rs.slice(hi+1).map(r=>{const o={};H.forEach((k,j)=>{if(k&&!(k in o))o[k]=r[j]});return o}),fmt:1}}
+ hi=hdrAt(rs,['import warehouse','equipment code','quantity real import']);if(hi<0)return null;
+ const H=rs[hi].map(lc).map(k=>k==='import warehouse'?'stock import':k);
+ const ia=(typeof IMP!=='undefined'?IMP.items:[]).filter(i=>i.t==='asset'&&i.r&&i.r.data).map(i=>i.r.data).sort((a,b)=>a.d<b.d?1:-1)[0];let sk=Object.keys(D.snaps||{}).filter(k=>D.snaps[k]&&D.snaps[k].a).sort().pop(),sn=sk&&D.snaps[sk];if(ia&&(!sk||ia.d>=sk)){sn=ia;sk=ia.d}const PR=new Map();if(sn)for(const[,c,q,v]of sn.a){const o=PR.get(c)||[0,0];o[0]+=q;o[1]+=v;PR.set(c,o)}
+ let miss=0;const R0=rs.slice(hi+1).map(r=>{const o={};H.forEach((k,j)=>{if(k&&!(k in o))o[k]=r[j]});const c=mc(o['equipment code']),p=PR.get(c);
+  if(c&&!('cash total' in o&&num(o['cash total']))){if(p&&p[0]>0)o['cash total']=num(o['quantity real import'])*p[1]/p[0];else{o['cash total']=0;miss++}}return o});
+ return{hi,R0,fmt:2,pd:sk||'',miss}}
+function parseMov(t,rs){const NM=movNorm(t,rs);if(!NM)return{lvl:'err',L:[['err','Không tìm thấy dòng tiêu đề cột']]};const{hi,R0}=NM;
  const K=t==='x'?{wh:'stock out',d:'date out',q:'quantity real export',v:'cash total',st:'construction code',gr:'group receiver',why:'reason',note:'interpretation'}
   :{wh:'stock import',d:'date import',q:'quantity real import',v:'cash total',st:'withdraw from station',gr:'withdraw from unit',why:'reason',note:'interpretation'};
  const per=periodOf(rs),out=new Map(),names={},whs=new Map(),depts={},badD=[],byWhy=new Map();let n=0,tv=0,skipV=0,nostV=0,stV=0,ttV=0,dcV=0,unV=0,dmin='9',dmax='0';const un=new Map();
@@ -1154,6 +1170,8 @@ function parseMov(t,rs){const hi=hdrAt(rs,[t==='x'?'stock out':'stock import','e
  const lines=[...out.values()].map(l=>{l[3]=Math.round(l[3]*1000)/1000;l[4]=Math.round(l[4]*100)/100;return l});
  const cov=per||(n?[dmin,dmax]:null);const L=[];let lvl='ok';
  if(!n)return{lvl:'err',L:[['err','Không có dòng dữ liệu nào']]};
+ if(NM.fmt===1)L.push(['info','Mẫu báo cáo mới (Stock out summary report): giá trị lấy theo cột Amount; mẫu này không có cột diễn giải nên ít đọc được số quyết định (DC)']);
+ if(NM.fmt===2){L.push(['info','Mẫu báo cáo mới (Report general stock in): file không có cột giá trị, tool tính giá trị = số lượng × đơn giá bình quân theo file tài sản'+(NM.pd?' ngày '+vnd(NM.pd):'')]);if(NM.miss){lvl='warn';L.push(['warn',`${NM.miss.toLocaleString('vi-VN')} dòng không có đơn giá trong file tài sản (giá trị tính bằng 0)`])}}
  L.push(['ok',`${n.toLocaleString('vi-VN')} dòng · ${cov?vnd(cov[0])+' → '+vnd(cov[1]):''}${per?'':' (lấy theo ngày nhỏ/lớn nhất)'} · tổng ${C(tv)} ${uName()}`]);
  if(badD.length){lvl='warn';L.push(['warn',`${badD.length} dòng không đọc được ngày (bỏ qua)`])}
  if(t==='x')L.push(['info',`Bỏ chuyển kho, mất tài sản, xuất nội bộ, bảo hành: ${C(skipV)}`]);
