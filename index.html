@@ -175,6 +175,9 @@ body[data-tab="kk"] #gfl>label[for="fA"],body[data-tab="kk"] #fA,body[data-tab="
 body[data-tab="kkbc"] #gfl>label[for="fA"],body[data-tab="kkbc"] #fA,body[data-tab="kkbc"] #gfl>label[for="fB"],body[data-tab="kkbc"] #fB,body[data-tab="kkbc"] #fBr{display:none}
 body[data-tab="on"] #gfl>label[for="fA"],body[data-tab="on"] #fA,body[data-tab="on"] #gfl>label[for="fB"],body[data-tab="on"] #fB,body[data-tab="on"] #fBr{display:none}
 body[data-tab="plan"] #gfl>label[for="fA"],body[data-tab="plan"] #fA,body[data-tab="plan"] #gfl>label[for="fB"],body[data-tab="plan"] #fB,body[data-tab="plan"] #fBr,body[data-tab="plw"] #gfl>label[for="fA"],body[data-tab="plw"] #fA,body[data-tab="plw"] #gfl>label[for="fB"],body[data-tab="plw"] #fB,body[data-tab="plw"] #fBr{display:none}
+.plck{display:flex;flex-wrap:wrap;gap:8px}.plb{display:flex;flex-direction:column;align-items:flex-start;min-width:118px;padding:8px 12px;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;font:inherit;text-align:left}
+.plb b{font-size:20px;line-height:1.2}.plb span{font-size:12px;color:var(--mut)}.plb:hover{box-shadow:0 2px 8px rgba(0,0,0,.08)}.plb.on{outline:2px solid var(--pri,#F7941D)}
+.plb.g{border-left-color:var(--ok)}.plb.w{border-left-color:var(--wa)}.plb.r{border-left-color:var(--bad)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head><body>
@@ -2490,34 +2493,39 @@ const PLK={sel:{x:'',w:''},br:{x:'',w:''},st:{x:'',w:''},q:{x:'',w:''}};
 const PLST={ok:['Khớp','ok'],som:['Trước ngày quyết định','err'],thieu:['Thiếu','warn'],chua:['Chưa thực hiện','info'],vuot:['Vượt số lượng','err'],sma:['Sai mã hàng','err'],ntr:['Ngoài kế hoạch (sai trạm)','err']};
 const plBadge=k=>`<span class="tag ${PLST[k][1]}">${PLST[k][0]}</span>`;
 /* đối chiếu một kế hoạch theo một chiều: x = cấp mới (Export), w = thu hồi (Import remove/recall) */
+const plKey=l=>[l[0],l[1],l[2],l[3],l[5],l[6]].join('|');
 async function plCheck(dc,dir){const c=await planCalc(dc);if(!c)return null;const p=c.p;const N=p.items.length;
  const its=p.items.map((it,i)=>({...it,i})).filter(it=>it.dir===dir);if(!its.length)return{p,dir,none:true,rows:[],bad:[],T:{}};
  const c2i=new Map();for(const it of its)for(const k of it.codes.flatMap(eqc))if(!c2i.has(k))c2i.set(k,it.i);
- const allC=new Map();for(const it of p.items)for(const k of it.codes.flatMap(eqc))if(!allC.has(k))allC.set(k,it.i);
- /* số lượng kế hoạch theo trạm */
- const P=new Map();for(const[cab,q]of p.rows){const z=res(cab);const s=z?z.s:cl(cab),b=z?z.b:'?';let o=P.get(s);if(!o){o={s,b,cab,q:Array(N).fill(0),dq:Array(N).fill(0),pq:Array(N).fill(0)};P.set(s,o)}q.forEach((v,i)=>o.q[i]+=v)}
- const byDC=dir==='x'?c.DX:c.DW,byM=dir==='x'?c.X:c.W,bad=[];
- const seen=new Set();
+ const ov=p.ov||{},EX=new Set(ov.ex||[]),IGN=new Set(ov.ign||[]),MAP=ov.map||{},QO=ov.q||{},ADD=ov.add||{};
+ /* số lượng kế hoạch theo trạm (+ chỉnh sửa của admin) */
+ const P=new Map();const mk=(s,b,cab)=>{let o=P.get(s);if(!o){o={s,b,cab,q:Array(N).fill(0),q0:Array(N).fill(0),dq:Array(N).fill(0),pq:Array(N).fill(0),L:{},XL:{}};P.set(s,o)}return o};
+ for(const[cab,q]of p.rows){const z=res(cab);const o=mk(z?z.s:cl(cab),z?z.b:'?',cab);q.forEach((v,i)=>{o.q[i]+=v;o.q0[i]+=v})}
+ for(const k in ADD){const[s,i]=k.split('|');const z=res(s);const o=mk(s,z?z.b:'?',s);o.q[+i]+=ADD[k];o.q0[+i]+=ADD[k]}
+ for(const k in QO){const[s,i]=k.split('|');const z=res(s);const o=mk(s,z?z.b:'?',s);o.q[+i]=QO[k]}
+ const byDC=dir==='x'?c.DX:c.DW,byM=dir==='x'?c.X:c.W,bad=[],ign=[];const seen=new Set(),fr=p.from||'';
+ const put=(o,i,l,src,key)=>{(EX.has(key)?o.XL:o.L)[i]=((EX.has(key)?o.XL:o.L)[i]||[]).concat([{l,src,key}]);if(EX.has(key))return;if(src==='qd')o.dq[i]+=l[3];else o.pq[i]+=l[3]};
+ const badP=(x)=>{if(IGN.has(x.key))ign.push(x);else bad.push(x)};
  /* 1) phiếu ghi đúng số QĐ của kế hoạch */
- const fr=p.from||'';
- for(const l of byDC){const z=res(l[1],l[7]);const s=z?z.s:cl(l[1]),b=z?z.b:(l[7]||'?');const o=P.get(s),i=c2i.get(l[2]);seen.add(l);
-  if(fr&&l[0]<=fr){bad.push({k:'som',d:l[0],raw:l[1],s,b:o?o.b:b,c:l[2],q:l[3],wh:l[5],dc:l[6],src:'qd'});continue}
-  if(!o){bad.push({k:'ntr',d:l[0],raw:l[1],s,b,c:l[2],q:l[3],wh:l[5],dc:l[6],src:'qd'});continue}
-  if(i==null||!(o.q[i]>0)){bad.push({k:'sma',d:l[0],raw:l[1],s,b:o.b,c:l[2],q:l[3],wh:l[5],dc:l[6],src:'qd',exp:its.filter(it=>o.q[it.i]>0).map(it=>it.codes[0]).join(', ')});continue}
-  o.dq[i]+=l[3]}
- /* 2) phiếu không ghi số QĐ (hoặc ghi QĐ khác) nhưng trùng mã trạm + mã hàng: dự đoán thuộc kế hoạch */
- for(const l of byM){if(l[6]===dc||seen.has(l)||(fr&&l[0]<=fr))continue;const z=res(l[1],l[7]);const s=z?z.s:cl(l[1]);const o=P.get(s),i=c2i.get(l[2]);if(!o||i==null||!(o.q[i]>0))continue;o.pq[i]+=l[3]}
- const rows=[];for(const o of P.values())for(const it of its){const q=o.q[it.i];if(!(q>0))continue;const dq=Math.round(o.dq[it.i]*1000)/1000,pq=Math.round(o.pq[it.i]*1000)/1000,a=dq+pq,df=Math.round((a-q)*1000)/1000;
-  const k=a<=0?'chua':Math.abs(df)<1e-9?'ok':df>0?'vuot':'thieu';
-  rows.push({s:o.s,b:o.b,cab:o.cab,c:it.codes[0],codes:it.codes,n:(it.n||'').replace(/^#\s*/,''),q,dq,pq,a,df,k,src:dq&&pq?'both':dq?'qd':pq?'du':''})}
- const T={sites:new Set(rows.map(r=>r.s)).size,lines:rows.length,q:0,a:0,dq:0,pq:0};for(const r of rows){T.q+=r.q;T.a+=Math.min(r.a,r.q);T.dq+=r.dq;T.pq+=r.pq}
+ for(const l of byDC){const key=plKey(l);const z=res(l[1],l[7]);const s=z?z.s:cl(l[1]),b=z?z.b:(l[7]||'?');const o=P.get(s),i=MAP[key]!=null?MAP[key]:c2i.get(l[2]);seen.add(l);
+  const base={d:l[0],raw:l[1],s,b:o?o.b:b,c:l[2],q:l[3],wh:l[5],dc:l[6],src:'qd',key,l};
+  if(fr&&l[0]<=fr){badP({...base,k:'som'});continue}
+  if(!o){badP({...base,k:'ntr'});continue}
+  if(i==null||!(o.q[i]>0)){badP({...base,k:'sma',exp:its.filter(it=>o.q[it.i]>0).map(it=>it.codes[0]).join(', ')});continue}
+  put(o,i,l,'qd',key)}
+ /* 2) phiếu không ghi số QĐ (hoặc QĐ khác) nhưng trùng mã trạm + mã hàng: dự đoán thuộc kế hoạch */
+ for(const l of byM){if(l[6]===dc||seen.has(l)||(fr&&l[0]<=fr))continue;const key=plKey(l);const z=res(l[1],l[7]);const s=z?z.s:cl(l[1]);const o=P.get(s),i=MAP[key]!=null?MAP[key]:c2i.get(l[2]);if(!o||i==null||!(o.q[i]>0))continue;put(o,i,l,'du',key)}
+ const rows=[];for(const o of P.values())for(const it of its){const q=o.q[it.i];if(!(q>0)&&!(o.L[it.i]||o.XL[it.i]))continue;if(!(q>0))continue;const dq=Math.round(o.dq[it.i]*1000)/1000,pq=Math.round(o.pq[it.i]*1000)/1000,a=dq+pq,df=Math.round((a-q)*1000)/1000;
+  const k=a<=0?'chua':Math.abs(df)<1e-9?'ok':df>0?'vuot':'thieu',ed=(o.q[it.i]!==o.q0[it.i])||!!(o.XL[it.i]||[]).length||(o.L[it.i]||[]).some(x=>MAP[x.key]!=null);
+  rows.push({s:o.s,b:o.b,cab:o.cab,i:it.i,c:it.codes[0],codes:it.codes,n:(it.n||'').replace(/^#\s*/,''),q,q0:o.q0[it.i],dq,pq,a,df,k,ed,L:o.L[it.i]||[],XL:o.XL[it.i]||[],src:dq&&pq?'both':dq?'qd':pq?'du':''})}
+ const T={sites:new Set(rows.map(r=>r.s)).size,lines:rows.length,q:0,a:0,dq:0,pq:0,ign:ign.length,ed:rows.filter(r=>r.ed).length};for(const r of rows){T.q+=r.q;T.a+=Math.min(r.a,r.q);T.dq+=r.dq;T.pq+=r.pq}
  for(const k in PLST)T[k]=0;for(const r of rows)T[r.k]++;for(const x of bad)T[x.k]++;
  const st=new Map();for(const r of rows){const o=st.get(r.s)||{s:r.s,b:r.b,n:0,ok:0};o.n++;if(r.k==='ok'||r.k==='vuot')o.ok++;st.set(r.s,o)}T.sDone=[...st.values()].filter(o=>o.ok===o.n).length;
  T.pct=T.q?T.a/T.q*100:0;
  const B={};const B0=b=>({b,sites:new Set(),lines:0,q:0,a:0,ok:0,som:0,thieu:0,chua:0,vuot:0,sma:0,ntr:0});for(const r of rows){const o=B[r.b]||(B[r.b]=B0(r.b));o.sites.add(r.s);o.lines++;o.q+=r.q;o.a+=Math.min(r.a,r.q);o[r.k]++}
  for(const x of bad){const o=B[x.b]||(B[x.b]=B0(x.b));o[x.k]++}
  const bl=Object.values(B).map(o=>({...o,ns:o.sites.size,pct:o.q?o.a/o.q*100:0})).sort((a,b)=>BRS.indexOf(a.b)-BRS.indexOf(b.b));
- return{p,dir,rows,bad,T,B:bl}}
+ return{p,dir,its,rows,bad,ign,T,B:bl}}
 const plNext=d=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+1);return x.toISOString().slice(0,10)};
 const vPlanX=()=>vPl('x'),vPlanW=()=>vPl('w');
 async function vPl(dir){const el=$('#p-'+(dir==='x'?'plan':'plw'));const W=dir==='w';$('#p-'+(W?'plan':'plw')).innerHTML='';
@@ -2531,20 +2539,23 @@ async function vPl(dir){const el=$('#p-'+(dir==='x'?'plan':'plw'));const W=dir==
  el.innerHTML=`<div class="al info"><b class="t">Cách đối chiếu:</b> lấy từng <b>mã trạm + mã hàng + số lượng</b> trong kế hoạch so với file ${src}. <b>Theo QĐ</b> là phiếu ghi đúng số quyết định ${esc(sel)}; <b>Dự đoán</b> là phiếu không ghi số QĐ nhưng trùng mã trạm và mã hàng của kế hoạch. Chỉ tính phiếu <b>sau ngày quyết định</b>${p.from?' '+vnd(p.from)+' (từ '+vnd(plNext(p.from))+')':' (chưa có ngày quyết định: admin nhập ở nút Sửa kế hoạch)'}; phiếu ghi số QĐ nhưng ngày trước hoặc bằng ngày quyết định bị đánh dấu lỗi. Phiếu ghi đúng số QĐ nhưng mã trạm không có trong kế hoạch là <b>sai trạm</b>; trạm có trong kế hoạch nhưng mã hàng không có là <b>sai mã hàng</b>. Báo cáo chỉ so mã hàng và số lượng, không tính giá trị. Phiếu ${vb} có đến ngày ${xMax?vnd(xMax):'–'}.</div>
  <div class="card"><div class="kkf"><label>Kế hoạch <select id="plSel">${all.map(([d,r])=>`<option value="${esc(d)}" ${d===sel?'selected':''}>${esc(d)} · ${esc(r.p.name||'')}</option>`).join('')}</select></label>
   <label>Chi nhánh <select id="plBr"><option value="">Tất cả</option>${R.B.map(o=>`<option ${PLK.br[dir]===o.b?'selected':''}>${esc(o.b)}</option>`).join('')}</select></label>
-  <label>Trạng thái <select id="plSt"><option value="">Tất cả</option>${Object.entries(PLST).map(([k,v])=>`<option value="${k}" ${PLK.st[dir]===k?'selected':''}>${v[0]}</option>`).join('')}</select></label>
+  <label>Trạng thái <select id="plSt"><option value="">Tất cả</option>${Object.entries(PLST).map(([k,v])=>`<option value="${k}" ${PLK.st[dir]===k?'selected':''}>${v[0]}</option>`).join('')}<option value="ed" ${PLK.st[dir]==='ed'?'selected':''}>Đã chỉnh sửa</option><option value="ign" ${PLK.st[dir]==='ign'?'selected':''}>Lỗi đã bỏ qua</option></select></label>
   <label>Tìm <input type="search" id="plQ" placeholder="mã trạm, mã hàng, tên hàng" value="${esc(PLK.q[dir])}"></label>
   <span class="r">${S.admin?'<button class="btn s p" type="button" id="plAdd">+ Thêm kế hoạch</button>':''}<button class="btn s p" type="button" id="plX">Tải Excel đối chiếu</button><button class="btn s" type="button" id="plU">Tải kế hoạch đã cập nhật số ${vb}</button>${S.admin?`<button class="btn s" type="button" data-rdc="${esc(sel)}">Đổi số QĐ</button><button class="btn s" type="button" data-cls="${esc(sel)}">Sửa kế hoạch</button>`:''}</span></div></div>
- <div class="k">${kpi('Trạm trong kế hoạch',f0(T.sites),f0(T.sDone)+' trạm đã '+vb+' đủ')}${kpi('% '+vb+' theo số lượng',nf1.format(T.pct)+'%',Q(T.a)+' / '+Q(T.q),T.pct>=95?'g':T.pct>=50?'':'w')}${kpi('Theo QĐ / Dự đoán',Q(T.dq)+' / '+Q(T.pq),'số lượng')}${kpi('Khớp',f0(T.ok),'dòng trạm × mã','g')}${kpi('Thiếu / Chưa',f0(T.thieu)+' / '+f0(T.chua),'dòng trạm × mã','w')}${kpi('Vượt · Sai mã · Sai trạm',f0(T.vuot)+' · '+f0(T.sma)+' · '+f0(T.ntr),T.som?f0(T.som)+' phiếu trước ngày QĐ':'cần kiểm tra',T.vuot+T.sma+T.ntr+T.som?'w':'')}</div>
+ <div class="k">${kpi('Trạm trong kế hoạch',f0(T.sites),f0(T.sDone)+' trạm đã '+vb+' đủ')}${kpi('% '+vb+' theo số lượng',nf1.format(T.pct)+'%',Q(T.a)+' / '+Q(T.q),T.pct>=95?'g':T.pct>=50?'':'w')}${kpi('Theo QĐ / Dự đoán',Q(T.dq)+' / '+Q(T.pq),'số lượng')}</div>
+ <div class="card"><h3>Kiểm tra theo trạng thái<small>bấm để xem danh sách${S.admin?', bấm từng dòng để kiểm tra và chỉnh sửa':''}</small></h3><div class="plck">${[['ok','g'],['thieu','w'],['chua',''],['vuot','r'],['sma','r'],['ntr','r'],['som','r']].map(([k,cl])=>`<button type="button" class="plb ${cl} ${PLK.st[dir]===k?'on':''}" data-pst="${k}"><b>${f0(T[k]||0)}</b><span>${PLST[k][0]}</span></button>`).join('')}<button type="button" class="plb ${PLK.st[dir]==='ed'?'on':''}" data-pst="ed"><b>${f0(T.ed)}</b><span>Đã chỉnh sửa</span></button><button type="button" class="plb ${PLK.st[dir]==='ign'?'on':''}" data-pst="ign"><b>${f0(T.ign)}</b><span>Lỗi đã bỏ qua</span></button>${PLK.st[dir]?'<button type="button" class="plb" data-pst=""><b>✕</b><span>Bỏ lọc</span></button>':''}</div></div>
  <div class="card"><h3>Theo chi nhánh</h3>${tbl('plb'+dir,[{h:'Chi nhánh',k:'b',l:1},{h:'Số trạm',k:'ns'},{h:'Dòng trạm × mã',k:'lines'},{h:'SL kế hoạch',k:'q',f:x=>Q(x.q)},{h:'SL đã '+vb,k:'a',f:x=>Q(x.a)},{h:'%',k:'pct',f:x=>nf1.format(x.pct)+'%'},{h:'Khớp',k:'ok'},{h:'Thiếu',k:'thieu'},{h:'Chưa',k:'chua'},{h:'Vượt',k:'vuot'},{h:'Sai mã',k:'sma'},{h:'Sai trạm',k:'ntr'},{h:'Trước ngày QĐ',k:'som'}],R.B,{click:x=>{PLK.br[dir]=x.b;vPl(dir)}})}</div>
- <div class="card"><h3>Chi tiết trạm × mã hàng <small id="plCnt"></small></h3><div id="plTb"></div></div>
- <div class="card"><h3>Phiếu ghi số QĐ ${esc(sel)} nhưng sai trạm, sai mã hàng hoặc trước ngày quyết định <small id="plBc"></small></h3><div id="plBd"></div></div>`;
+ <div class="card" id="plTbC"><h3>Chi tiết trạm × mã hàng <small id="plCnt"></small></h3><div id="plTb"></div></div>
+ <div class="card" id="plBdC"><h3>Phiếu ghi số QĐ ${esc(sel)} nhưng sai trạm, sai mã hàng hoặc trước ngày quyết định <small id="plBc"></small></h3><div id="plBd"></div></div>`;
  const draw=()=>{const br=PLK.br[dir],stt=PLK.st[dir],q=lc(PLK.q[dir]);const okR=x=>(!br||x.b===br)&&(!q||lc([x.s,x.raw,x.cab,x.c,(x.codes||[]).join(' '),x.n||nmL(x.c)].join(' ')).includes(q));
-  const rs=R.rows.filter(x=>okR(x)&&(!stt||x.k===stt)),bs=R.bad.filter(x=>okR(x)&&(!stt||x.k===stt));
+  const BADK=['sma','ntr','som'];const rs=stt==='ign'||BADK.includes(stt)?[]:R.rows.filter(x=>okR(x)&&(!stt||(stt==='ed'?x.ed:x.k===stt))),bs=stt==='ign'?R.ign.filter(okR):!stt?R.bad.filter(okR):BADK.includes(stt)?R.bad.filter(x=>okR(x)&&x.k===stt):[];
+  $('#plTbC').style.display=stt==='ign'||BADK.includes(stt)?'none':'';$('#plBdC').style.display=stt&&!BADK.includes(stt)&&stt!=='ign'?'none':'';
   $('#plCnt').textContent=f0(rs.length)+' dòng';$('#plBc').textContent=f0(bs.length)+' dòng';
-  $('#plTb').innerHTML=tbl('pld'+dir,[{h:'Trạm',k:'s',l:1},{h:'Mã tủ (KH)',k:'cab',l:1},{h:'CN',k:'b',l:1},{h:'Mã hàng',k:'c',l:1,f:x=>esc(x.codes.join(', '))},{h:'Tên hàng',l:1,v:x=>x.n||nmL(x.c),f:x=>esc((x.n||nmL(x.c)).slice(0,48))},{h:'SL kế hoạch',k:'q',f:x=>Q(x.q)},{h:'Theo QĐ',k:'dq',f:x=>x.dq?Q(x.dq):'–'},{h:'Dự đoán',k:'pq',f:x=>x.pq?Q(x.pq):'–'},{h:'Tổng đã '+vb,k:'a',f:x=>Q(x.a)},{h:'Chênh lệch',k:'df',f:x=>x.df?`<span class="${x.df>0?'red':'dn'}">${x.df>0?'+':''}${Q(x.df)}</span>`:'0'},{h:'Trạng thái',k:'k',v:x=>PLST[x.k][0],f:x=>plBadge(x.k)}],rs,{click:x=>openStation(x.s),sk:0,sd:1});
-  $('#plBd').innerHTML=bs.length?tbl('plbd'+dir,[{h:'Ngày',k:'d',f:x=>vnd(x.d)},{h:'Mã trạm/tủ trong phiếu',k:'raw',l:1},{h:'Trạm',k:'s',l:1},{h:'CN',k:'b',l:1},{h:'Mã hàng',k:'c',l:1},{h:'Tên hàng',l:1,v:x=>nmL(x.c),f:x=>esc(nmL(x.c).slice(0,48))},{h:'Số lượng',k:'q',f:x=>Q(x.q)},{h:'Kế hoạch tại trạm có mã',k:'exp',l:1,f:x=>esc(x.exp||'–')},{h:'Kho',k:'wh',l:1,f:x=>esc(whShort(x.wh))},{h:'Lỗi',k:'k',v:x=>PLST[x.k][0],f:x=>plBadge(x.k)}],bs,{sk:0}):'<div class="empty">Không có phiếu sai trạm, sai mã hàng'+(br||q||stt?' theo bộ lọc':'')+'</div>'};
+  $('#plTb').innerHTML=tbl('pld'+dir,[{h:'Trạm',k:'s',l:1},{h:'Mã tủ (KH)',k:'cab',l:1},{h:'CN',k:'b',l:1},{h:'Mã hàng',k:'c',l:1,f:x=>esc(x.codes.join(', '))},{h:'Tên hàng',l:1,v:x=>x.n||nmL(x.c),f:x=>esc((x.n||nmL(x.c)).slice(0,48))},{h:'SL kế hoạch',k:'q',f:x=>Q(x.q)},{h:'Theo QĐ',k:'dq',f:x=>x.dq?Q(x.dq):'–'},{h:'Dự đoán',k:'pq',f:x=>x.pq?Q(x.pq):'–'},{h:'Tổng đã '+vb,k:'a',f:x=>Q(x.a)},{h:'Chênh lệch',k:'df',f:x=>x.df?`<span class="${x.df>0?'red':'dn'}">${x.df>0?'+':''}${Q(x.df)}</span>`:'0'},{h:'Trạng thái',k:'k',v:x=>PLST[x.k][0],f:x=>plBadge(x.k)+(x.ed?' <span class="tag info" title="Admin đã chỉnh sửa">✎ đã sửa</span>':'')}],rs,{click:x=>plRowMd(R,x,sel,dir),sk:0,sd:1});
+  $('#plBd').innerHTML=bs.length?tbl('plbd'+dir,[{h:'Ngày',k:'d',f:x=>vnd(x.d)},{h:'Mã trạm/tủ trong phiếu',k:'raw',l:1},{h:'Trạm',k:'s',l:1},{h:'CN',k:'b',l:1},{h:'Mã hàng',k:'c',l:1},{h:'Tên hàng',l:1,v:x=>nmL(x.c),f:x=>esc(nmL(x.c).slice(0,48))},{h:'Số lượng',k:'q',f:x=>Q(x.q)},{h:'Kế hoạch tại trạm có mã',k:'exp',l:1,f:x=>esc(x.exp||'–')},{h:'Kho',k:'wh',l:1,f:x=>esc(whShort(x.wh))},{h:'Lỗi',k:'k',v:x=>PLST[x.k][0],f:x=>plBadge(x.k)+(stt==='ign'?' <span class="tag info">đã bỏ qua</span>':'')}],bs,{sk:0,click:x=>plBadMd(R,x,sel,dir,stt==='ign')}):'<div class="empty">Không có phiếu sai trạm, sai mã hàng'+(br||q||stt?' theo bộ lọc':'')+'</div>'};
  draw();
- $('#plSel').onchange=e=>{PLK.sel[dir]=e.target.value;PLK.br[dir]='';vPl(dir)};$('#plBr').onchange=e=>{PLK.br[dir]=e.target.value;draw()};$('#plSt').onchange=e=>{PLK.st[dir]=e.target.value;draw()};
+ $('#plSel').onchange=e=>{PLK.sel[dir]=e.target.value;PLK.br[dir]='';vPl(dir)};$('#plBr').onchange=e=>{PLK.br[dir]=e.target.value;draw()};$('#plSt').onchange=e=>{PLK.st[dir]=e.target.value;vPl(dir)};
+ $$('[data-pst]').forEach(b=>b.onclick=()=>{PLK.st[dir]=b.dataset.pst;vPl(dir).then(()=>{const k=b.dataset.pst,t=['sma','ntr','som','ign'].includes(k)?'#plBdC':'#plTbC';const e=$(t);if(k&&e)e.scrollIntoView({behavior:'smooth',block:'start'})})});
  let tm;$('#plQ').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{PLK.q[dir]=e.target.value;draw()},200)};
  $('#plX').onclick=()=>plXls(sel,R);{const b=$('#plAdd');if(b)b.onclick=()=>plAdd(dir)}$('#plU').onclick=()=>xlsPlanUpd(sel);$$('#p-'+(dir==='x'?'plan':'plw')+' [data-rdc]').forEach(b=>b.onclick=()=>renameDC(b.dataset.rdc));$$('#p-'+(dir==='x'?'plan':'plw')+' [data-cls]').forEach(b=>b.onclick=()=>editCls(b.dataset.cls))}
 function plXls(dc,R){const W=R.dir==='w',vb=W?'thu hồi':'xuất',wb=XLSX.utils.book_new();
@@ -2573,6 +2584,32 @@ function plAddMd(name,r,dir){const p=r.data,its=p.items,dt=planDate(name);const 
    await rebuildDC();D.idx.log=(D.idx.log||[]).concat([{u:Date.now(),f:name,t:LBL.plan,l:'ok',m:dc}]).slice(-200);D.idx.upd=Date.now();await ST.set('idx',D.idx);
    PLK.sel.x=PLK.sel.w=dc;PLK.br.x=PLK.br.w='';PLK.st.x=PLK.st.w='';closeMd();toast('Đã lưu kế hoạch '+dc);
    const hx=its.some(i=>i.dir==='x'),hw=its.some(i=>i.dir==='w');menu();show(dir==='w'&&hw||!hx?'plw':'plan')}catch(e){console.error(e);toast('Lỗi khi lưu: '+(e.message||e),6000)}finally{ld('')}}}
+
+/* ---- kiểm tra & chỉnh sửa (admin): lưu vào kế hoạch p.ov ---- */
+async function plSaveOv(dc,dir,fn){const p=await loadPlan(dc);const ov=p.ov||(p.ov={});for(const k of['ex','ign'])ov[k]=ov[k]||[];for(const k of['map','q','add'])ov[k]=ov[k]||{};fn(ov);
+ ov.by=(ov.by||[]).concat([{u:Date.now()}]).slice(-50);p.upd=Date.now();ld('Đang lưu…');try{await ST.set('plan:'+dc,p);D.plans[dc]=p;toast('Đã lưu chỉnh sửa');closeMd();await vPl(dir)}catch(e){toast('Lỗi khi lưu: '+(e.message||e),6000)}finally{ld('')}}
+function plLinesT(L,ed){if(!L.length)return'<div class="mu">Không có phiếu</div>';return`<div class="tw" style="max-height:34vh"><table><thead><tr><th class="l">Ngày</th><th class="l">Mã trạm/tủ trong phiếu</th><th class="l">Mã hàng</th><th>SL</th><th class="l">Kho</th><th class="l">Số QĐ</th><th class="l">Căn cứ</th>${ed?'<th>Tính</th>':''}</tr></thead><tbody>${L.map(x=>`<tr><td class="l">${vnd(x.l[0])}</td><td class="l">${esc(x.l[1])}</td><td class="l">${esc(x.l[2])}</td><td>${Q(x.l[3])}</td><td class="l">${esc(whShort(x.l[5]))}</td><td class="l">${esc(x.l[6]||'–')}</td><td class="l">${x.src==='qd'?'Theo QĐ':'Dự đoán'}</td>${ed?`<td><input type="checkbox" data-plk="${esc(x.key)}" ${x.x?'':'checked'}></td>`:''}</tr>`).join('')}</tbody></table></div>`}
+function plRowMd(R,x,dc,dir){const vb=dir==='w'?'thu hồi':'xuất',ad=S.admin,k=x.s+'|'+x.i;const L=x.L.map(o=>({...o,x:0})).concat(x.XL.map(o=>({...o,x:1})));
+ openMd(`<h3>Kiểm tra ${esc(x.s)} · ${esc(x.codes.join(', '))}<small> ${esc(x.n||nmL(x.c))}</small></h3>
+ <div class="k" style="margin:6px 0">${kpi('SL kế hoạch',Q(x.q),x.q!==x.q0?'file kế hoạch: '+Q(x.q0):'')}${kpi('Đã '+vb,Q(x.a),'Theo QĐ '+Q(x.dq)+' · Dự đoán '+Q(x.pq))}${kpi('Chênh lệch',(x.df>0?'+':'')+Q(x.df),PLST[x.k][0],x.k==='ok'?'g':'w')}</div>
+ ${ad?`<div class="fm" style="grid-template-columns:minmax(0,220px) 1fr;align-items:end"><label>Sửa SL kế hoạch tại trạm<input type="number" step="any" id="pqv" value="${x.q}"></label><div class="mu">Bỏ chọn ô "Tính" để loại phiếu không thuộc kế hoạch này (ví dụ phiếu dự đoán sai).</div></div>`:''}
+ <h4 style="margin:10px 0 6px">Phiếu ${vb} được tính cho dòng này</h4>${plLinesT(L,ad)}
+ <div class="act">${ad&&(x.q!==x.q0||x.XL.length)?'<button class="btn" type="button" id="prst">Khôi phục như file</button>':''}<button class="btn" type="button" onclick="closeMd()">Đóng</button>${ad?'<button class="btn p" type="button" id="pok">Lưu</button>':''}</div>`);
+ if(!ad)return;
+ $('#pok').onclick=()=>{const v=num($('#pqv').value);const un=$$('[data-plk]').filter(c=>!c.checked).map(c=>c.dataset.plk),ck=$$('[data-plk]').filter(c=>c.checked).map(c=>c.dataset.plk);
+  plSaveOv(dc,dir,ov=>{if(v!==x.q0)ov.q[k]=v;else delete ov.q[k];ov.ex=ov.ex.filter(e=>!ck.includes(e)).concat(un.filter(e=>!ov.ex.includes(e)))})};
+ const rb=$('#prst');if(rb)rb.onclick=()=>plSaveOv(dc,dir,ov=>{delete ov.q[k];const ks=L.map(o=>o.key);ov.ex=ov.ex.filter(e=>!ks.includes(e))})}
+function plBadMd(R,x,dc,dir,isIgn){const ad=S.admin,its=R.its,vb=dir==='w'?'thu hồi':'xuất';const guess=its.find(it=>it.codes.flatMap(eqc).includes(x.c));
+ const why={sma:`Trạm ${esc(x.s)} có trong kế hoạch nhưng mã hàng ${esc(x.c)} không có (kế hoạch tại trạm có mã: ${esc(x.exp||'–')}).`,ntr:`Mã trạm ${esc(x.raw)} (${esc(x.s)}) không có trong kế hoạch.`,som:`Ngày phiếu ${vnd(x.d)} không sau ngày quyết định ${R.p.from?vnd(R.p.from):''}.`}[x.k];
+ openMd(`<h3>${plBadge(x.k)} ${esc(x.s)} · ${esc(x.c)}<small> ${esc(nmL(x.c))}</small></h3><div class="al warn" style="margin:6px 0">${why}</div>
+ ${plLinesT([{l:x.l,src:'qd',key:x.key}],false)}
+ ${ad&&!isIgn&&x.k!=='som'?`<div class="fm" style="margin-top:10px"><label>Tính phiếu này là mã kế hoạch<select id="pbi">${its.map(it=>`<option value="${it.i}" ${guess&&guess.i===it.i?'selected':''}>${esc(it.codes.join(', '))} – ${esc((it.n||'').replace(/^#\s*/,'').slice(0,50))}</option>`).join('')}</select></label><label><input type="checkbox" id="pba" checked> Cộng thêm ${Q(x.q)} vào số lượng kế hoạch của trạm ${esc(x.s)} nếu trạm chưa có mã này</label></div>`:''}
+ <div class="act"><button class="btn" type="button" onclick="closeMd()">Đóng</button>${ad?(isIgn?'<button class="btn p" type="button" id="pbu">Báo lỗi lại</button>':`<button class="btn" type="button" id="pbg">Bỏ qua lỗi này</button>${x.k!=='som'?'<button class="btn p" type="button" id="pbk">Đưa vào kế hoạch</button>':''}`):''}</div>`);
+ if(!ad)return;const g=id=>$(id);
+ if(g('#pbu'))g('#pbu').onclick=()=>plSaveOv(dc,dir,ov=>{ov.ign=ov.ign.filter(e=>e!==x.key)});
+ if(g('#pbg'))g('#pbg').onclick=()=>plSaveOv(dc,dir,ov=>{if(!ov.ign.includes(x.key))ov.ign.push(x.key)});
+ if(g('#pbk'))g('#pbk').onclick=()=>{const i=+g('#pbi').value,addQ=g('#pba').checked;const row=R.rows.find(r=>r.s===x.s&&r.i===i);
+  plSaveOv(dc,dir,ov=>{ov.map[x.key]=i;if(addQ&&!(row&&row.q>0)){const k=x.s+'|'+i;ov.add[k]=(ov.add[k]||0)+x.q}})}}
 
 /* ===== NẠP DỮ LIỆU ===== */
 const IMP={items:[],busy:false,master:null,
