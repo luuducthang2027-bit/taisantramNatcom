@@ -2701,7 +2701,12 @@ const p3Days=(a,b)=>Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'
 const p3Today=()=>new Date().toISOString().slice(0,10);
 const p3Nm=s=>String(s||'').replace(/^#\s*/,'').replace(/[_ ]add$/i,'').replace(/\s+/g,' ').trim();
 /* chọn kế hoạch P2 (có mã thu hồi) và P3 (cấp mới) */
-async function p3Pick(){const c=await p3Cfg();const L=[];for(const k of D.idx.plans){const p=await loadPlan(k);if(p)L.push({k,p,nw:p.items.filter(i=>i.dir==='w').length,nx:p.items.filter(i=>i.dir==='x').length})}
+const P3KN={'2026_396075':'2026-12-05','2026_392823':'2026-10-23'};/* ngày ký phê duyệt cuối cùng trên văn bản */
+async function p3Fix(k,p){let ch=false;const is3=/phase[ _-]*3[ _-]*3rd|3rd[ _-]*time/i.test(p.name||'');let base=String(p.dcn||String(k).split(' · ')[0]).split('/')[0];
+ if(is3&&base==='2026_392823'){p.dcn=normDC('2026_396075/AP-DAO_DEPT')||'2026_396075';base='2026_396075';ch=true}
+ const kn=P3KN[base];if(kn&&(!p.from||p.from===planDate(p.name))&&p.from!==kn){p.from=kn;ch=true}
+ if(ch){p.upd=Date.now();try{await ST.set('plan:'+k,p);await rebuildDC()}catch(e){}}}
+async function p3Pick(){const c=await p3Cfg();const L=[];for(const k of D.idx.plans){const p=await loadPlan(k);if(p)await p3Fix(k,p);if(p)L.push({k,p,nw:p.items.filter(i=>i.dir==='w').length,nx:p.items.filter(i=>i.dir==='x').length})}
  const byF=(a,b)=>(a.p.from||'')<(b.p.from||'')?-1:1;if(!L.length)return{L};
  let p2=L.find(x=>x.k===c.p2),p3=L.find(x=>x.k===c.p3);
  if(!p3){const xs=L.filter(x=>x.nx).sort(byF);p3=xs.filter(x=>x.nw===0).pop()||xs.pop()}
@@ -2727,7 +2732,7 @@ async function p3Calc(){const pk=await p3Pick();if(!pk.p3)return{pk};const c=awa
  const add=(o,a,b,q)=>{(o[a]=o[a]||{})[b]=((o[a]||{})[b]||0)+q};
  const GM=Object.fromEntries(G.concat(R).map(g=>[g.k,g])),p3d=p3.from||'',p2d=(p2&&p2.from)||p3d;
  for(const[src,L]of[['x',TF.X],['w',TF.W]])for(const l of L){const gk=c2g.get(l[3]);if(!gk)continue;const fn=p3Node(l[1]),tn=p3Node(l[2]);if(fn===tn)continue;
-  {const g=GM[gk];const lim=(g.i3!=null&&(BRS.includes(tn)||!g.reuse))?p3d:p2d;if(lim&&l[0]<=lim)continue}/* cấp cho Phase 3: từ ngày QĐ Phase 3 + 1; trả hàng thu hồi: từ ngày QĐ Phase 2 + 1 */TFL.push({src,d:l[0],from:l[1],to:l[2],fn,tn,c:l[3],q:l[4],doc:l[5]||'',g:gk});
+  if(p3d&&l[0]<=p3d)continue;/* mọi phiếu chuyển kho của Phase 3 (Dumez cấp, điều chuyển, trả hàng dư) chỉ tính từ ngày QĐ Phase 3 + 1 */TFL.push({src,d:l[0],from:l[1],to:l[2],fn,tn,c:l[3],q:l[4],doc:l[5]||'',g:gk});
   if(src==='x')add(XO[gk],fn,tn,l[4]);else{add(WI[gk],tn,fn,l[4]);if(BRS.includes(tn)){const m=M[gk].last;if(!m[tn]||l[0]>m[tn])m[tn]=l[0]}}}
  /* phương án theo chi nhánh: mặc định thiếu lấy Dumez, dư trả Dumez; admin/TH23 ghi đè */
  const AL={};for(const g of G.concat(R)){AL[g.k]={};for(const b of BRS){const m=M[g.k],need=m.need[b],rp=m.rp[b];let def=[];
