@@ -2699,9 +2699,10 @@ function plBadMd(R,x,dc,dir,isIgn){const ad=S.admin,its=R.its,vb=dir==='w'?'thu 
 .p3sg{padding:6px 0}.p3sg>div{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:13px}.p3sg>div:last-child{border:0}.p3sg b{font-weight:600}.p3sg p{margin:2px 0 0;color:var(--mut);font-size:12.5px}.p3sg .dt{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none}
 @media(max-width:900px){.p3f{grid-template-columns:1fr}}`;document.head.appendChild(st)})();
 const P3={cfg:null,sub:'th',br:'',g:'',q:'',wk:'',st:''};
-const P3N={DUMEZ:'Dumez (NEW + ROT1)',MADELINE:'Madeline',KHAC:'Kho khác'};
-const p3IsDz=(w,c)=>/natcom_new\b|natcom_rotational1\b/i.test(String(c||''))||/stocks\s*dumez(?![_\w])|natcom_new\b|natcom company'?s?\s*reuse stock|natcom_rotational1\b/i.test(String(w||''));/* Dumez = 2 kho: NEW (Stocks DUMEZ / NATCOM_NEW) và ROT1 (Natcom Company' Reuse Stock / NATCOM_ROTATIONAL1) */
-const p3Node=(w,c)=>{w=String(w||'');if(/madeline/i.test(w))return'MADELINE';if(p3IsDz(w,c))return'DUMEZ';const b=whBr(w);return b==='CTY'?'KHAC':(!b||b==='?')?'KHAC':b};
+const P3N={DUMEZ:'Dumez',MADELINE:'Madeline',KHAC:'Kho khác'};
+const P3ROT=new Set(['288430','288432','295405']);/* kho ROT1 chỉ cấp BPQ7, PM5, VBPe3p */
+const p3IsDz=(w,c,code)=>{const rot=/natcom_rotational1\b/i.test(String(c||''))||/natcom company'?s?\s*reuse stock|natcom_rotational1\b/i.test(String(w||''));if(rot)return!code||P3ROT.has(String(code));return/natcom_new\b/i.test(String(c||''))||/stocks\s*dumez(?![_\w])|natcom_new\b/i.test(String(w||''))};/* Dumez = 2 kho: NEW (Stocks DUMEZ / NATCOM_NEW) và ROT1 (Natcom Company' Reuse Stock / NATCOM_ROTATIONAL1) */
+const p3Node=(w,c,code)=>{w=String(w||'');if(/madeline/i.test(w))return'MADELINE';if(p3IsDz(w,c,code))return'DUMEZ';const b=whBr(w);return b==='CTY'?'KHAC':(!b||b==='?')?'KHAC':b};
 const p3NN=n=>P3N[n]||n;
 const p3NormNode=s=>{s=String(s||'').trim().toUpperCase();if(/MADELINE/.test(s))return'MADELINE';if(/DUMEZ|KHO TỔNG|CÔNG TY|CTY/.test(s))return'DUMEZ';const m=/^OUE\s*0?(\d)$/.exec(s);if(m)return'OUE0'+m[1];return BRS.includes(s)?s:s};
 async function p3Cfg(){if(!P3.cfg){try{P3.cfg=(await ST.get('p3cfg'))||{}}catch(e){P3.cfg={}}}const c=P3.cfg;c.dl=c.dl||'2027-01-31';c.d3=c.d3||'2026-12-05';c.days=c.days||14;c.alloc=c.alloc||{};return c}
@@ -2749,7 +2750,7 @@ async function p3Calc(){const pk=await p3Pick();if(!pk.p3)return{pk};const c=awa
  const add=(o,a,b,q)=>{(o[a]=o[a]||{})[b]=((o[a]||{})[b]||0)+q};
  const TFO=[],DCOK=new Set([p3.dcn||pk.p3.k,p2&&(p2.dcn||pk.p2.k)].filter(Boolean).map(x=>String(x).split(/[\/ ]/)[0].trim().toUpperCase()));
  const GM=Object.fromEntries(G.concat(R).map(g=>[g.k,g])),p3d=P3D,p2d=(p2&&p2.from)||p3d;
- for(const[src,L]of[['x',TF.X],['w',TF.W]])for(const l of L){const gk=c2g.get(l[3]);if(!gk)continue;const fn=p3Node(l[1]),tn=p3Node(l[2]);if(fn===tn)continue;
+ for(const[src,L]of[['x',TF.X],['w',TF.W]])for(const l of L){const gk=c2g.get(l[3]);if(!gk)continue;const fn=p3Node(l[1],'',l[3]),tn=p3Node(l[2],'',l[3]);if(fn===tn)continue;
   if(p3d&&l[0]<p3d)continue;/* cấp về chi nhánh, điều chuyển, trả hàng: từ ngày QĐ Phase 3 */
   {const db=String(l[6]||'').split('/')[0].trim().toUpperCase();if(!db||!DCOK.has(db)){TFO.push({src,d:l[0],from:l[1],to:l[2],fn,tn,c:l[3],q:l[4],doc:l[5]||'',dc:l[6]||'',g:gk});continue}}/* chỉ tính phiếu chuyển kho ghi số QĐ Phase 3 (hoặc Phase 2 khi trả hàng thu hồi) *//* mọi phiếu chuyển kho của Phase 3 (Dumez cấp, điều chuyển, trả hàng dư) chỉ tính từ ngày QĐ Phase 3 + 1 */TFL.push({src,d:l[0],from:l[1],to:l[2],fn,tn,c:l[3],q:l[4],doc:l[5]||'',dc:l[6]||'',g:gk});
   if(src==='x')add(XO[gk],fn,tn,l[4]);else{add(WI[gk],tn,fn,l[4]);if(BRS.includes(tn)){const m=M[gk].last;if(!m[tn]||l[0]>m[tn])m[tn]=l[0]}}}
@@ -2778,7 +2779,7 @@ async function p3Calc(){const pk=await p3Pick();if(!pk.p3)return{pk};const c=awa
    if(pout>0&&out<pout&&stock>0){const dd=o.last?p3Days(o.last,today):null;W.push({t:'tra',b,g:g.k,gn:nm,plan:pout,act:out,df:out-pout,days:dd,sev:dd!=null&&dd>=c.days?'err':'warn',sug:`Phương án: ${al.filter(x=>x.d==='out').map(x=>'chuyển '+p3NN(x.n)+' '+Q(x.q)).join(', ')}; đã chuyển ${Q(out)}`})}
    for(const[n,q]of Object.entries(XO[g.k][b]||{})){const pl=al.filter(x=>x.d==='out'&&x.n===n).reduce((a,x)=>a+x.q,0);if(q>pl)W.push({t:'pa',b,g:g.k,gn:nm,plan:pl,act:q,df:q-pl,sug:pl?`Chuyển ${p3NN(n)} ${Q(q)}, phương án chỉ ${Q(pl)}`:`Chuyển ${Q(q)} đến ${p3NN(n)}: không có trong phương án (${al.filter(x=>x.d==='out').map(x=>p3NN(x.n)+' '+Q(x.q)).join(', ')||'không chuyển'})`})}}}
  /* tồn kho thực tế theo báo cáo tồn kho */
- const TKD=await tkLoad(),TK={};for(const g of G.concat(R))TK[g.k]={};if(TKD)for(const r of TKD.rows){const gk=c2g.get(r[2]);if(!gk)continue;const n=p3TkNode(r[0],r[1]);if(!n)continue;TK[gk][n]=(TK[gk][n]||0)+r[3]}
+ const TKD=await tkLoad(),TK={};for(const g of G.concat(R))TK[g.k]={};if(TKD)for(const r of TKD.rows){const gk=c2g.get(r[2]);if(!gk)continue;const n=p3TkNode(r[0],r[1],r[2]);if(!n)continue;TK[gk][n]=(TK[gk][n]||0)+r[3]}
  for(const g of G.concat(R)){if(!TKD)break;for(const b of BRS){const o=S[g.k][b],tk=TK[g.k][b]||0,left=Math.max(0,o.need-o.iss);o.tk=tk;const nm=g.n;
    const pend=Math.max(0,o.pin-o.recv);if(g.i3!=null&&left>0&&tk+pend<left)W.push({t:'tk',b,g:g.k,gn:nm,plan:left,act:tk,df:tk+pend-left,sev:'err',sug:`Còn phải cấp ra trạm ${Q(left)}, kho chi nhánh đang có ${Q(tk)} (tồn kho ${vnd(TKD.d)})${pend?', theo phương án còn được nhận '+Q(pend):''}; vẫn thiếu ${Q(left-tk-pend)}, cần bổ sung phương án${TK[g.k].DUMEZ?' · Dumez còn '+Q(TK[g.k].DUMEZ):' · Dumez hết hàng'}`});
    if((g.reuse||g.i3==null)&&o.stock>0&&o.stock-tk>=Math.max(1,o.stock*0.1))W.push({t:'lt',b,g:g.k,gn:nm,plan:o.stock,act:tk,df:tk-o.stock,sev:'warn',sug:`Theo phiếu (thu hồi + nhận − xuất trạm − chuyển đi) còn ${Q(o.stock)}, nhưng tồn kho thực tế ${vnd(TKD.d)} chỉ có ${Q(tk)}: kiểm tra phiếu thu hồi chưa nhập kho hoặc hàng đã xuất cho việc khác`})}}
@@ -2961,7 +2962,7 @@ function p3DetData(kind,gk,b){const R=P3.R;const c2gk=c=>{for(const g of R.GT)if
    if(kind==='rp'){if(p3Ok(r.s,r.b,r.codes.join(' '),r.n))rows.push({s:r.s,b:r.b,c:r.codes.join(', '),n:p3Nm(r.n),q:r.q,a:r.a,df:r.df,k:r.k})}else for(const x of r.L)if(p3Ok(r.s,r.b,x.l[1],x.l[2],nm(x.l[2]),x.l[5]))rows.push({d:x.l[0],s:r.s,b:r.b,raw:x.l[1],c:x.l[2],n:nm(x.l[2]),q:x.l[3],wh:x.l[5],dc:x.l[6],src:x.src})}
   T=kind==='rp'?'Kế hoạch thu hồi Phase 2 theo trạm':'Chi tiết phiếu thu hồi Phase 2';cols=kind==='rp'?SC:LC}
  else if(kind==='xl'){const gs=new Set(G.map(g=>g.k));rows=(R.XL||[]).filter(x=>gs.has(x.g)&&okB(x.b)&&p3Ok(x.s,x.raw,x.c,x.n,x.wh));T='Phiếu xuất trạm không ghi số QĐ, chi nhánh chưa có nguồn Phase 3 (không tính)';cols=[{h:'Ngày',k:'d',f:x=>vnd(x.d)},{h:'Mã trạm',k:'s',l:1},{h:'Mã tủ/trạm trong phiếu',k:'raw',l:1},{h:'CN',k:'b',l:1},{h:'Mã hàng',k:'c',l:1},{h:'Tên hàng',k:'n',l:1,f:x=>esc(String(x.n).slice(0,46))},{h:'SL không tính',k:'q',f:x=>Q(x.q)},{h:'Kho',k:'wh',l:1,f:x=>esc(whShort(x.wh))}]}
- else if(kind==='tk'||kind==='tkd'){const TKD=R.TKD;if(TKD){const cs=new Set(G.flatMap(g=>[...g.cs]));for(const r of TKD.rows){if(!cs.has(r[2]))continue;const n=p3TkNode(r[0],r[1]);if(!n)continue;if(kind==='tkd'?n!=='DUMEZ':(b?n!==b:!BRS.includes(n)))continue;if(!p3Ok(r[0],r[1],r[2],nm(r[2])))continue;rows.push({wh:r[0],whc:r[1],nd:n,c:r[2],n:nm(r[2]),q:r[3],bk:r[4],g:gn(c2gk(r[2]))})}}
+ else if(kind==='tk'||kind==='tkd'){const TKD=R.TKD;if(TKD){const cs=new Set(G.flatMap(g=>[...g.cs]));for(const r of TKD.rows){if(!cs.has(r[2]))continue;const n=p3TkNode(r[0],r[1],r[2]);if(!n)continue;if(kind==='tkd'?n!=='DUMEZ':(b?n!==b:!BRS.includes(n)))continue;if(!p3Ok(r[0],r[1],r[2],nm(r[2])))continue;rows.push({wh:r[0],whc:r[1],nd:n,c:r[2],n:nm(r[2]),q:r[3],bk:r[4],g:gn(c2gk(r[2]))})}}
   T=(kind==='tkd'?'Tồn kho Dumez':'Tồn kho chi nhánh')+(TKD?' ngày '+vnd(TKD.d):' (chưa nạp báo cáo tồn kho)');cols=[{h:'Kho',k:'wh',l:1,f:x=>`<b>${esc(p3NN(x.nd))}</b> <small class="mu">${esc(whShort(x.wh))}</small>`},{h:'Mã kho',k:'whc',l:1},{h:'Mã hàng',k:'c',l:1},{h:'Tên hàng',k:'n',l:1,f:x=>esc(String(x.n).slice(0,46))},{h:'Nhóm',k:'g',l:1,f:x=>esc(String(x.g).slice(0,28))},{h:'Tồn tốt',k:'q',f:x=>Q(x.q)},{h:'Hỏng',k:'bk',f:x=>x.bk?Q(x.bk):'–'}]}
  else if(['recv','sent','out','dum','tf'].includes(kind)){const gs=new Set(G.map(g=>g.k));for(const t of R.TFL){if(!gs.has(t.g))continue;let ok;
    if(kind==='recv')ok=t.src==='w'&&(b?t.tn===b:BRS.includes(t.tn));else if(kind==='sent')ok=t.src==='x'&&(b?t.tn===b:BRS.includes(t.tn));else if(kind==='out')ok=t.src==='x'&&(b?t.fn===b:BRS.includes(t.fn));else if(kind==='dum')ok=t.fn==='DUMEZ'&&(b?t.tn===b:BRS.includes(t.tn));else ok=!b||t.fn===b||t.tn===b;
@@ -2980,7 +2981,7 @@ function parseTk(rs){const hi=hdrAt(rs,['warehouse code','product name','code'])
  if(!out.length)return{lvl:'err',L:[['err','Không có dòng tồn kho']]};const whs=new Set(out.map(x=>x[0]));
  return{lvl:'ok',data:{d,rows:out,u:Date.now()},names,L:[['ok',`Báo cáo tồn kho ngày ${d?vnd(d):'?'}: ${out.length.toLocaleString('vi-VN')} dòng · ${whs.size} kho`]]}}
 async function tkLoad(){if(D.tk===undefined){try{D.tk=(await ST.get('tonkho'))||null}catch(e){D.tk=null}}return D.tk}
-const p3TkNode=(w,c)=>/broken|damaged|kcs|thanh\s*l|chothanhly|warranty|bảo hành|tool|office|công cụ|sos|noc|ứng cứu/i.test(String(w))||/noc/i.test(String(c||''))?null:p3Node(w,c);/* bỏ kho NOC (kể cả kho ứng cứu thông tin *_NOC của chi nhánh) */
+const p3TkNode=(w,c,code)=>/broken|damaged|kcs|thanh\s*l|chothanhly|warranty|bảo hành|tool|office|công cụ|sos|noc|ứng cứu/i.test(String(w))||/noc/i.test(String(c||''))?null:p3Node(w,c,code);/* bỏ kho NOC (kể cả kho ứng cứu thông tin *_NOC của chi nhánh) */
 /* ===== NẠP DỮ LIỆU ===== */
 const IMP={items:[],busy:false,master:null,
  add(files){for(const f of files)this.items.push({f,name:f.name,size:f.size,t:'',st:'wait',L:[],lvl:''});this.render();this.run()},
