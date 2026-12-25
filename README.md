@@ -7,3 +7,5 @@ Mật khẩu admin không lưu trong repo này (kiểm tra trên Apps Script).
 
 - `app.js`: cùng mã tool, được trang Apps Script nạp trực tiếp, nên cập nhật ở đây là Apps Script dùng ngay bản mới.
 - Giao diện: Tiếng Việt / English / Kreyòl ayisyen (nút VI · EN · HT ở đầu trang).
+
+- `cu/`: giao diện trước 24/12/2026, giữ lại để so sánh hoặc trả về.
