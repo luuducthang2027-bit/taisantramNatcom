@@ -724,7 +724,7 @@ const ST={mode:'local',api:'',remote:{},online:false,pending:0,last:'',err:'',
   /* không chờ mạng: hiện dữ liệu trên máy trước, kiểm tra bản mới ở nền */
   this.online=null;this.checked=false;this.ready=this.refresh().finally(()=>{this.checked=true})},
  rpc(req){if(this.mode==='gas')return new Promise((ok,no)=>google.script.run.withSuccessHandler(s=>ok(JSON.parse(s))).withFailureHandler(no).api(JSON.stringify(req)));
-  return fetch(this.api,{method:'POST',body:JSON.stringify(req)}).then(r=>r.json())},
+  return fetch(this.api,{method:'POST',body:JSON.stringify({...req,tk:window.QLTS?QLTS.token():'',pw:req.pw||S.pw||(()=>{try{return sessionStorage.getItem('tts_pw')||''}catch(e){return''}})()})}).then(r=>r.json()).then(r=>{if(r&&r.login&&window.QLTS)QLTS.need({admin:()=>adminLogin(async()=>{await ST.refresh();await reloadAll();show(S.tab)})});return r})},
  async refresh(){if(this.mode==='local'){this.online=false;return}
   try{const r=await this.rpc({op:'list'});if(r.ok){this.remote=r.keys||{};try{localStorage.setItem('tts_keys',JSON.stringify(Object.keys(this.remote)))}catch(e){}this.online=true;this.err=''}else throw Error(r.err)}catch(e){this.online=false;this.err=String(e.message||e)}
   await this.flush()},
