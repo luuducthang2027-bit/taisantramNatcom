@@ -261,6 +261,140 @@ header{position:static;padding:10px 12px}header h1{font-size:18px}header .pv{dis
    Giao diện viết bằng tiếng Việt; khi chọn EN/HT, các cụm từ dưới đây được thay trên màn hình và trong file Excel.
    Cụm dài được ưu tiên trước cụm ngắn. */
 const I18N=[
+["Nhóm hàng", "Item group", "Gwoup atik"],
+["Tên hàng hoá", "Item name", "Non atik"],
+["CN đã nhận", "Branch received", "Branch resevwa"],
+["Dumez phải cấp", "Dumez to supply", "Dumez pou bay"],
+["Bất khả kháng", "Force majeure", "Fòs majè"],
+["Chưa làm", "Not started", "Poko kòmanse"],
+["Chưa thực hiện", "Not done", "Poko fèt"],
+["Kho CN chưa nhận đủ", "Branch not fully received", "Branch poko resevwa tout"],
+["Tiến độ không kịp hạn", "Behind deadline", "An reta sou delè"],
+["Chưa trả / điều chuyển hàng dư", "Surplus not yet returned / transferred", "Sipli poko retounen / transfere"],
+["Chưa xuất ra trạm (hàng nằm kho)", "Not issued to sites (stuck in warehouse)", "Poko bay sit (rete nan depo)"],
+["Tồn kho thực tế lệch tồn theo phiếu", "Physical stock differs from voucher stock", "Stòk reyèl diferan ak stòk bon"],
+["Tồn kho CN không đủ cấp phần còn lại", "Branch stock not enough for the rest", "Stòk branch pa ase pou rès la"],
+["Mã chi nhánh", "Branch code", "Kòd branch"],
+["Mã quyết định", "Decision no.", "Nimewo desizyon"],
+["Tổng số trạm", "Total sites", "Total sit"],
+["bộ", "set", "seri"],
+["Cái", "pcs", "moso"],
+["mét", "m", "m"],
+["Sợi", "cable", "kab"],
+["nghiêm trọng", "critical", "grav"],
+["ĐVT", "Unit", "Inite"],
+["Mục", "Item", "Atik"],
+["Lệch", "Difference", "Diferans"],
+["% cấp", "% issued", "% bay"],
+["Số QĐ", "Decision no.", "Nimewo desizyon"],
+["Gợi ý", "Suggestion", "Sijesyon"],
+["Tất cả", "All", "Tout"],
+["Tốc độ", "Pace", "Vitès"],
+["Căn cứ", "Basis", "Baz"],
+["Dự đoán", "Predicted", "Prevwa"],
+["Theo QĐ", "Per decision", "Dapre desizyon"],
+["Ngày QĐ", "Decision date", "Dat desizyon"],
+["Phân bổ", "Allocated", "Distribye"],
+["dùng lại", "reuse", "reitilize"],
+["Tổng hợp", "Summary", "Rezime"],
+["Loại cấp", "Supply type", "Kalite livrezon"],
+["Tồn Dumez", "Dumez stock", "Stòk Dumez"],
+["Phương án", "Plan", "Plan"],
+["Phải nhận", "To receive", "Pou resevwa"],
+["Đã thu hồi", "Recovered", "Rekipere"],
+["P3 phân bổ", "P3 allocated", "P3 distribye"],
+["SL phân bổ", "Allocated qty", "Kantite distribye"],
+["P2 phải thu", "P2 to recover", "P2 pou rekipere"],
+["Dùng lại P2", "Reuse P2", "Reitilize P2"],
+["Chỉ thu hồi", "Recovery only", "Rekiperasyon sèlman"],
+["Mã hàng hoá", "Item code", "Kòd atik"],
+["Cấp bổ sung", "Top-up supply", "Livrezon anplis"],
+["Cấp mới toàn bộ", "Full new supply", "Livrezon nèf konplè"],
+["Phải chuyển", "To transfer", "Pou transfere"],
+["Số cảnh báo", "Alerts", "Alèt"],
+["Đã chuyển đi", "Transferred out", "Transfere"],
+["Ngày nằm kho", "Days in warehouse", "Jou nan depo"],
+["Dumez cấp mới", "Dumez new supply", "Dumez bay nèf"],
+["Dumez cấp bổ sung", "Dumez top-up", "Dumez bay anplis"],
+["Dumez cấp mới toàn bộ", "Dumez full new supply", "Dumez bay tout nèf"],
+["Tiến độ chung", "Overall progress", "Pwogrè jeneral"],
+["Trạm bất khả kháng", "Force-majeure sites", "Sit fòs majè"],
+["Tồn trong luồng", "Stock in flow", "Stòk nan sikwi"],
+["Phân bổ Phase 3", "Phase 3 allocation", "Distribisyon Phase 3"],
+["nhận từ", "receive from", "resevwa nan men"],
+["chuyển", "transfer", "transfere"],
+["Cảnh báo & gợi ý", "Alerts & suggestions", "Alèt ak sijesyon"],
+["Phiếu chuyển kho", "Transfer vouchers", "Bon transfè"],
+["Tồn kho CN", "Branch stock", "Stòk branch"],
+["Kế hoạch đạt hạn", "Deadline plan", "Plan pou delè"],
+["Đã trả / phải trả", "Returned / to return", "Retounen / pou retounen"],
+["Đã trả/điều chuyển", "Returned/transferred", "Retounen/transfere"],
+["Phải trả/điều chuyển", "To return/transfer", "Pou retounen/transfere"],
+["Còn lại sau khi cấp", "Remaining after supply", "Rès apre livrezon"],
+["Các sheet trong file", "Sheets in this file", "Fèy nan fichye a"],
+["Phòng Quản lý tài sản", "Asset Management Department", "Sèvis Jesyon Byen"],
+["Dumez đã xuất (ghi QĐ)", "Dumez issued (with decision)", "Dumez bay (ak desizyon)"],
+["Tỷ lệ cấp theo số lượng", "Supply rate by quantity", "To livrezon pa kantite"],
+["Thu hồi Phase 2 dùng lại", "Phase 2 recovery reused", "Rekiperasyon Phase 2 reitilize"],
+["Nguồn có (thu hồi + nhận)", "Available source (recovered + received)", "Sous disponib (rekipere + resevwa)"],
+["Tồn kho NEW (NATCOM_NEW)", "NEW stock (NATCOM_NEW)", "Stòk NEW (NATCOM_NEW)"],
+["Tồn kho ROT1 (NATCOM_ROTATIONAL1) – chỉ BPQ7, PM5, VBPe3p", "ROT1 stock (NATCOM_ROTATIONAL1) – BPQ7, PM5, VBPe3p only", "Stòk ROT1 (NATCOM_ROTATIONAL1) – BPQ7, PM5, VBPe3p sèlman"],
+["Tổng tồn Dumez", "Total Dumez stock", "Total stòk Dumez"],
+["Báo cáo kế hoạch Phase 3", "Phase 3 plan report", "Rapò plan Phase 3"],
+["Báo cáo phân tích kiểm kê trạm", "Site inventory analysis report", "Rapò analiz envantè sit"],
+["Luồng Dumez & điều chuyển", "Dumez flow & transfers", "Sikwi Dumez ak transfè"],
+["Lập yêu cầu xuất từ Dumez", "Create issue request from Dumez", "Fè demann soti nan Dumez"],
+["Xuất thiếu", "Issued short", "Bay mwens"],
+["so với phân bổ", "versus allocation", "konpare ak distribisyon"],
+["Top 10 mã hàng thiếu nhiều nhất", "Top 10 most-missing items", "10 atik ki manke plis"],
+["Nhóm hàng: cần và đã xuất (top 12)", "Item groups: needed vs issued (top 12)", "Gwoup atik: bezwen ak bay (top 12)"],
+["Thu về Dumez, Madeline và điều chuyển", "Returns to Dumez, Madeline and transfers", "Retounen Dumez, Madeline ak transfè"],
+["đã chuyển", "transferred", "transfere"],
+["Phân bổ và đã xuất theo chi nhánh (SL)", "Allocated vs issued by branch (qty)", "Distribye ak bay pa branch (kantite)"],
+["Tiến độ kiểm kê theo chi nhánh (số trạm)", "Inventory progress by branch (sites)", "Pwogrè envantè pa branch (sit)"],
+["Tình trạng toàn mạng", "Network-wide status", "Sitiyasyon tout rezo"],
+["Tỷ lệ hoàn thành theo chi nhánh (%)", "Completion rate by branch (%)", "To fini pa branch (%)"],
+["% hoàn thành", "% completed", "% fini"],
+["Lũy kế trạm hoàn thành theo ngày", "Cumulative sites completed by day", "Total sit fini pa jou"],
+["Trong ngày", "That day", "Jou sa a"],
+["Cảnh báo theo loại", "Alerts by type", "Alèt pa kalite"],
+["Ngày xuất", "Exported", "Ekspòte"],
+["Còn", "Remaining", "Rès"],
+["chưa xuất ra trạm trong khi kho đang có", "not issued to sites while the warehouse holds", "poko bay sit pandan depo a genyen"],
+["nằm kho", "in warehouse", "nan depo"],
+["Còn phải cấp ra trạm", "Still to issue to sites", "Rès pou bay sit"],
+["kho chi nhánh đang có", "branch warehouse holds", "depo branch genyen"],
+["tồn kho", "stock", "stòk"],
+["vẫn thiếu", "still short", "toujou manke"],
+["cần bổ sung phương án", "plan needs to be supplemented", "fò ajoute plan"],
+["Dumez hết hàng", "Dumez out of stock", "Dumez pa gen stòk"],
+["Dumez còn", "Dumez has", "Dumez genyen"],
+["theo phương án còn được nhận", "per plan still to receive", "dapre plan rès pou resevwa"],
+["Đang hoàn thành", "Completing", "Ap fini"],
+["để xong trước", "to finish before", "pou fini anvan"],
+["còn", "remaining", "rès"],
+["ngày làm việc", "working days", "jou travay"],
+["ngày/tuần", "days/week", "jou/semèn"],
+["xong", "done", "fini"],
+["đang", "in progress", "an kou"],
+["Phương án mặc định: chi nhánh thiếu thì lấy Dumez, dư thì trả Dumez; nạp sheet TH23 hoặc sửa phương án để ghi đè.", "Default plan: branch shortage is taken from Dumez, surplus returned to Dumez; load sheet TH23 or edit the plan to override.", "Plan pa defo: branch ki manke pran nan Dumez, sa ki rete retounen Dumez; chaje fèy TH23 oswa modifye plan an pou chanje l."],
+["Theo phiếu (thu hồi + nhận − xuất trạm − chuyển đi) còn", "Per vouchers (recovered + received − issued − transferred) remaining", "Dapre bon (rekipere + resevwa − bay − transfere) rès"],
+["nhưng tồn kho thực tế", "but physical stock on", "men stòk reyèl"],
+["chỉ có", "only has", "gen sèlman"],
+["kiểm tra phiếu thu hồi chưa nhập kho hoặc hàng đã xuất cho việc khác", "check recovery vouchers not yet received in stock, or goods issued for other work", "tcheke bon rekiperasyon ki poko antre nan depo, oswa machandiz ki bay pou lòt travay"],
+["dòng phiếu xuất ra trạm Phase 3", "Phase 3 site issue lines", "liy bon bay sit Phase 3"],
+["không ghi số QĐ, trong khi chi nhánh chưa có nguồn hàng Phase 3 (chưa nhận chuyển có ghi QĐ): không tính, có thể là hàng việc khác", "without a decision number while the branch has no Phase 3 source yet (no transfer with decision received): not counted, may be goods for other work", "san nimewo desizyon pandan branch la poko gen sous Phase 3 (poko resevwa transfè ak desizyon): pa konte, ka machandiz pou lòt travay"],
+["không ghi số QĐ, trong khi chi nhánh chưa có nguồn hàng Phase 3 (chưa nhận chuyển có ghi QĐ, thu hồi Phase 2 không đủ): không tính, có thể là hàng việc khác", "without a decision number while the branch has no Phase 3 source yet (no transfer with decision, Phase 2 recovery not enough): not counted, may be goods for other work", "san nimewo desizyon pandan branch la poko gen sous Phase 3 (pa gen transfè ak desizyon, rekiperasyon Phase 2 pa ase): pa konte, ka machandiz pou lòt travay"],
+["trừ hàng thu hồi Phase 2 tại chi nhánh", "minus Phase 2 recovered goods at the branch", "mwens machandiz rekipere Phase 2 nan branch la"],
+["BPQ7 hết hàng thì dùng BPQ0 thay thế", "if BPQ7 runs out use BPQ0 instead", "si BPQ7 fini sèvi ak BPQ0 pito"],
+["P3 cần", "P3 needs", "P3 bezwen"],
+["tổng SL", "total qty", "total kantite"],
+["ghi đúng số QĐ trên phiếu", "correct decision no. on voucher", "bon nimewo desizyon sou bon an"],
+["còn lại dự đoán theo mã trạm + mã hàng", "the rest predicted by site + item code", "rès la prevwa pa kòd sit + kòd atik"],
+["không vào được trạm, tính là đã kiểm kê", "site not accessible, counted as inventoried", "pa ka antre sit la, konte kòm envantè fèt"],
+["Tải Excel", "Download Excel", "Telechaje Excel"],
+["Mở rộng", "Expand", "Elaji"],
+["Cách tính:", "How it is calculated:", "Kijan li kalkile:"],
 ["Đang đọc Google Sheet kiểm kê, lần đầu khoảng 25 giây…","Reading the inventory Google Sheet, about 25 seconds the first time…","Ap li Google Sheet envantè a, anviwon 25 segonn premye fwa…"],
 ["Đang hiện số liệu lưu trên máy","Showing data saved on this device","Ap montre done ki sou aparèy la"],["Đang kiểm tra bản mới…","Checking for newer data…","Ap tcheke si gen nouvo done…"],
 ["Đã cập nhật số liệu kiểm kê","Inventory data updated","Done envantè yo ajou"],["Đã cập nhật số liệu mới","Data updated","Done yo ajou"],["Có dữ liệu mới, bấm Đồng bộ ngay để cập nhật","New data available, press Sync now","Gen nouvo done, peze Senkwonize"],
@@ -2276,7 +2410,7 @@ function kkRender(){const K=KKX.K,base=kkBase(K),A=kkAgg(base,KKX.F);KKX.A=A;con
   ${S.admin?'<p class="mu" style="margin:0 0 8px">File Excel/CSV có cột <b>Mã trạm</b> (bắt buộc), <b>Chi nhánh</b>, <b>Lý do</b>, <b>Ngày</b> (không bắt buộc). Nạp file mới sẽ thay toàn bộ danh sách cũ.</p>':''}
   ${bb.length?`<div class="k">${bb.map(o=>kpi(o.b,o.bk,'đã kiểm kê '+o.done+'/'+o.tot+' (gồm '+o.bk+' bất khả kháng)')).join('')}</div>`:''}
   ${L.length?tbl('kkbk',[{h:'Trạm',k:'site',l:1,f:x=>`<b>${esc(x.site)}</b>${x.inGK?'':' <span class="tag acc">Ngoài giao khoán</span>'}`},{h:'Chi nhánh',k:'b',l:1},{h:'Lý do / ghi chú',l:1,v:x=>x.bkk.note,f:x=>esc(x.bkk.note)},{h:'Ngày ghi nhận',l:1,v:x=>x.bkk.d,f:x=>vnd(x.bkk.d)},{h:'Đã có dòng kiểm kê',k:'n',f:x=>x.n||''}],L,{click:x=>kkOpen(x)}):'<p class="mu">Chưa có trạm bất khả kháng.</p>'}</div>`;
-  if(S.admin){$('#kbI').onclick=kkBkImp;$('#kbT').onclick=()=>{const wb=XLSX.utils.book_new();addSheet(wb,'BatKhaKhang',[['Mã trạm','Chi nhánh','Lý do','Ngày'],['NOR0123','NOR','Đường bị chặn, không vào được trạm',vnd(ymd(new Date()))]],[14,12,46,12]);xWrite(wb,'Mau_tram_bat_kha_khang.xlsx')};const d=$('#kbD');if(d)d.onclick=async()=>{if(!confirm('Xoá toàn bộ danh sách trạm bất khả kháng?'))return;await ST.set('kkbkk',{t:Date.now(),file:'',rows:[]});KKX.bkk=null;await kkBkGet(1);kkRender()}}}
+  if(S.admin){$('#kbI').onclick=kkBkImp;$('#kbT').onclick=()=>{const wb=XLSX.utils.book_new();addSheet(wb,'BatKhaKhang',[['Mã trạm','Chi nhánh','Lý do','Ngày'],['NOR0123','NOR','Đường bị chặn, không vào được trạm',vnd(ymd(new Date()))]],[14,12,46,12]);xWrite(wb,'Mau_tram_bat_kha_khang.xlsx',false)};const d=$('#kbD');if(d)d.onclick=async()=>{if(!confirm('Xoá toàn bộ danh sách trạm bất khả kháng?'))return;await ST.set('kkbkk',{t:Date.now(),file:'',rows:[]});KKX.bkk=null;await kkBkGet(1);kkRender()}}}
  else if(KKX.sub==='mh'){box.innerHTML=`<div class="card"><h3>Mã hàng sai lệch nhiều nhất <small>${A.items.length} mã · bấm dòng để xem từng trạm</small></h3>${tbl('kkm',[{h:'Mã hàng',k:'code',l:1},{h:'Tên hàng',l:1,k:'nm',f:x=>kkNmC(x.nm,x.code)},{h:'SL thiếu',k:'thieu',f:x=>x.thieu?`<span class="red">${Q(x.thieu)}</span>`:''},{h:'SL thừa',k:'thua',f:x=>x.thua?Q(x.thua):''},...(A.hasPrice?[{h:'Giá trị thiếu',k:'vt',f:x=>x.vt?`<span class="red">${C(x.vt)}</span>`:''},{h:'Giá trị thừa',k:'vx',f:x=>x.vx?C(x.vx):''}]:[]),{h:'Số trạm',k:'n'}],A.items,{sk:A.hasPrice?4:2,click:x=>kkRowsDr(trS('Mã hàng')+' '+x.code+' – '+x.nm,kkPick(A,'A','sai','',r=>r.code===x.code),1)})}</div>`}
  else if(KKX.sub==='nv'){box.innerHTML=`<div class="card"><h3>Người kiểm kê <small>${A.ppl.length} người · bấm dòng để xem trạm</small></h3>${tbl('kkp',[{h:'Người kiểm kê',k:'p',l:1},{h:'Chi nhánh',k:'b',l:1},{h:'Số trạm',k:'st'},{h:'Đã xong',k:'done'},{h:'Số dòng',k:'rows'},{h:'Dòng sai lệch',k:'bad',f:x=>x.bad?`<span class="red">${x.bad}</span>`:''},{h:'Ngày đầu',k:'first',l:1,f:x=>kkD(x.first)},{h:'Lần cuối',k:'last',l:1,f:x=>x.last?vnd(x.last.slice(0,10))+' '+x.last.slice(11):''}],A.ppl,{sk:2,click:x=>kkStDr(trS('Người kiểm kê')+': '+x.p,A.st.filter(s=>s.ppl.includes(x.p)))})}</div>`}
  else if(KKX.sub==='sai'){box.innerHTML=`<div class="card"><h3>Thiết bị đang nằm ở trạm khác <small>${A.mis.length} dòng · theo ghi chú "Currently at station…" của người kiểm kê</small></h3>${tbl('kks',[{h:'Trạm kiểm kê',v:x=>x.s.site,l:1,f:x=>kkA(esc(x.s.site),'tram:'+x.s.k)},{h:'Chi nhánh',v:x=>x.s.b,l:1,f:x=>x.s.b},{h:'Mã hàng',v:x=>x.r.code,l:1,f:x=>esc(x.r.code)},{h:'Tên hàng',l:1,v:x=>x.r.nm,f:x=>kkNmC(x.r.nm,x.r.code)},{h:'Serial',v:x=>x.r.ser,l:1,f:x=>esc(x.r.ser)},{h:'Đang ở trạm',v:x=>x.r.at,l:1,f:x=>`<b><a href="#" data-go="st:${esc(x.r.at)}">${esc(x.r.at)}</a></b>`},{h:'Tủ',v:x=>x.r.cab,l:1,f:x=>esc(x.r.cab)},{h:'Người kiểm kê',v:x=>x.r.who,l:1,f:x=>esc(x.r.who)}],A.mis,{sk:0,sd:1})}</div>`}
@@ -2357,11 +2491,11 @@ function kkOpen(s){openDr(`${s.bkk?`<div class="al info"><b class="t">Trạm b�
  <div class="card"><h3>Chi tiết</h3>${tbl('kkd',[{h:'Kết quả',l:1,v:x=>({thieu:0,thua:1,chua:2,ok:3})[x.st],f:x=>`<span class="tag ${KKST[x.st][1]}">${KKST[x.st][0]}</span>`},{h:'Loại',l:1,v:x=>x.isT?1:0,f:x=>x.isT?'Thiết bị':'Vật tư'},{h:'Mã hàng',k:'code',l:1},{h:'Tên hàng',l:1,k:'nm',f:x=>kkNmC(x.nm,x.code)},{h:'Serial',k:'ser',l:1},{h:'Mã tủ',k:'tu',l:1},{h:'SL hệ thống',k:'q1',f:x=>Q(x.q1)},{h:'SL thực tế',k:'q2',f:x=>`<b class="${x.q2<x.q1?'red':''}">${Q(x.q2)}</b>`},{h:'Ghi chú',k:'note',l:1}],s.rows,{sk:0,sd:1,h:520})}</div>`);
  $('#kkOX').onclick=e=>{e.preventDefault();const wb=XLSX.utils.book_new(),A=kkRowsAoa(s.rows.map(r=>({s,r})));addSheet(wb,'Tổng hợp',sumAoa(A,[2,3],[7,8,9]),[14,10,10,12,12,16]);addSheet(wb,'Chi tiết trạm '+s.tram,A,[12,9,10,9,10,46,22,10,10,14,34,26,16]);xWrite(wb,'Kiem_ke_'+s.tram+'.xlsx')}}
 /* ---- Excel ---- */
-const kkBrAoa=(L,T,hasDash)=>{const u=uName();return[['Chi nhánh','Tổng trạm','Đã kiểm kê xong',...(hasDash?['Đã bấm hoàn thành']:[]),'Đang kiểm kê','Chưa kiểm kê','Tỷ lệ hoàn thành (%)','Thiết bị đạt','Thiết bị thiếu','Thiết bị thừa','Tỷ lệ sai thiết bị (%)','Vật tư đạt','Vật tư thiếu','Vật tư thừa','Tỷ lệ sai vật tư (%)','Giá trị thiếu ('+u+')','Giá trị thừa ('+u+')','Số trạm có sai lệch']].concat([...L,...(T?[T]:[])].map(o=>[o.b,o.tot,o.done,...(hasDash?[o.dd??'']:[]),o.doing,o.none,Math.round(o.pct*10)/10,o.T.ok,o.T.thieu,o.T.thua,Math.round(kkRate(o.T)*10)/10,o.V.ok,o.V.thieu,o.V.thua,Math.round(kkRate(o.V)*10)/10,xv(o.vt),xv(o.vx),o.bad]))};
+const kkBrAoa=(L,T,hasDash)=>{const u=uName();return[['Chi nhánh','Tổng số trạm','Đã kiểm kê xong',...(hasDash?['Đã bấm hoàn thành']:[]),'Đang kiểm kê','Chưa kiểm kê','Tỷ lệ hoàn thành (%)','Thiết bị đạt','Thiết bị thiếu','Thiết bị thừa','Tỷ lệ sai thiết bị (%)','Vật tư đạt','Vật tư thiếu','Vật tư thừa','Tỷ lệ sai vật tư (%)','Giá trị thiếu ('+u+')','Giá trị thừa ('+u+')','Số trạm có sai lệch']].concat([...L,...(T?[T]:[])].map(o=>[o.b,o.tot,o.done,...(hasDash?[o.dd??'']:[]),o.doing,o.none,Math.round(o.pct*10)/10,o.T.ok,o.T.thieu,o.T.thua,Math.round(kkRate(o.T)*10)/10,o.V.ok,o.V.thieu,o.V.thua,Math.round(kkRate(o.V)*10)/10,xv(o.vt),xv(o.vx),o.bad]))};
 const kkStAoa=L=>{const u=uName();return[['Trạm','Mã trạm chuẩn','Chi nhánh','Tình trạng','Trong giao khoán','Số dòng','Đã kiểm','Thiết bị thiếu','Thiết bị thừa','Vật tư thiếu','Vật tư thừa','Giá trị thiếu ('+u+')','Giá trị thừa ('+u+')','Người kiểm kê','Ngày bắt đầu','Ngày kết thúc']].concat(L.map(s=>[s.tram,s.site,s.b,s.bkk?'Bất khả kháng – '+s.bkk.note:s.done?'Hoàn thành':'Đang kiểm kê',s.extra?'Không (giao theo sheet kiểm kê)':'Có',s.n,s.chk,s.T.thieu,s.T.thua,s.V.thieu,s.V.thua,xv(s.vt),xv(s.vx),s.ppl.join(', '),kkD(s.first),kkD(s.last)]))};
 const kkDayAoa=A=>{const brs=BRS.filter(b=>A.days.some(r=>r.m[b]));return[['Ngày',...brs,'Cộng','Lũy kế','Dòng đã kiểm']].concat(A.days.map(r=>[vnd(r.d),...brs.map(b=>r.m[b]||0),r.n,r.cum,r.ln]),[['Cộng',...brs.map(b=>A.days.reduce((a,r)=>a+(r.m[b]||0),0)),A.days.reduce((a,r)=>a+r.n,0),'','']])};
-const kkSpAoa=A=>[['Chi nhánh','Tổng trạm','Đã kiểm kê xong','Ngày bắt đầu','Ngày gần nhất','Số ngày có kiểm kê','Bình quân trạm/ngày','Trạm còn lại','Cần thêm (ngày)']].concat(Object.values(A.SP).filter(x=>A.B[x.b].tot).map(x=>[x.b,A.B[x.b].tot,A.B[x.b].done,kkD(x.first),kkD(x.last),x.act,Math.round(x.avg*10)/10,x.rem,x.est==null?'Chưa bắt đầu':x.est]));
-const kkPlanAoa=A=>{const P=kkPlan(A);return[['Kế hoạch hoàn thành trước hạn '+vnd(P.dl)+' · còn '+P.D+' ngày làm việc ('+P.wd+' ngày/tuần)'],['Chi nhánh','Tổng trạm','Đã xong','Trạm còn lại','Cần trạm/ngày','Nhóm hiện có','Năng suất trạm/nhóm/ngày','Nhóm cần có','Cần bổ sung','Nếu giữ nguyên nhân lực','Cần thêm (ngày)']].concat(P.rows.map(r=>[r.b,r.tot,r.done,r.rem,Math.round(r.need*10)/10,r.cur,Math.round(r.prod*100)/100,r.req??'',r.add??'',r.ok?'Kịp hạn':'Trễ hạn',r.finish??'']),[['Toàn mạng','','',P.T.rem,Math.round(P.T.need*10)/10,P.T.cur,Math.round(P.net*100)/100,P.T.req,P.T.add,'','']])};
+const kkSpAoa=A=>[['Chi nhánh','Tổng số trạm','Đã kiểm kê xong','Ngày bắt đầu','Ngày gần nhất','Số ngày có kiểm kê','Bình quân trạm/ngày','Trạm còn lại','Cần thêm (ngày)']].concat(Object.values(A.SP).filter(x=>A.B[x.b].tot).map(x=>[x.b,A.B[x.b].tot,A.B[x.b].done,kkD(x.first),kkD(x.last),x.act,Math.round(x.avg*10)/10,x.rem,x.est==null?'Chưa bắt đầu':x.est]));
+const kkPlanAoa=A=>{const P=kkPlan(A);return[['Kế hoạch hoàn thành trước hạn '+vnd(P.dl)+' · còn '+P.D+' ngày làm việc ('+P.wd+' ngày/tuần)'],['Chi nhánh','Tổng số trạm','Đã xong','Trạm còn lại','Cần trạm/ngày','Nhóm hiện có','Năng suất trạm/nhóm/ngày','Nhóm cần có','Cần bổ sung','Nếu giữ nguyên nhân lực','Cần thêm (ngày)']].concat(P.rows.map(r=>[r.b,r.tot,r.done,r.rem,Math.round(r.need*10)/10,r.cur,Math.round(r.prod*100)/100,r.req??'',r.add??'',r.ok?'Kịp hạn':'Trễ hạn',r.finish??'']),[['Toàn mạng','','',P.T.rem,Math.round(P.T.need*10)/10,P.T.cur,Math.round(P.net*100)/100,P.T.req,P.T.add,'','']])};
 function kkXls(A){const wb=XLSX.utils.book_new(),u=uName(),B=Object.values(A.B).filter(o=>o.tot||o.done||o.doing);
  addSheet(wb,'Theo chi nhánh',kkBrAoa(B,A.T,A.hasDash),[12,10,12,12,12,12,12,10,10,10,12,10,10,10,12,14,14,12]);
  addSheet(wb,'Theo ngày',kkDayAoa(A),[12,9,9,9,9,9,9,9,9,9,10,10,12]);addSheet(wb,'Tốc độ kiểm kê',kkSpAoa(A),[12,10,12,13,13,12,12,12,12]);addSheet(wb,'Kế hoạch đạt hạn',kkPlanAoa(A),[12,10,10,12,12,12,14,12,12,18,14]);
@@ -2372,7 +2506,14 @@ function kkXls(A){const wb=XLSX.utils.book_new(),u=uName(),B=Object.values(A.B).
  addSheet(wb,'Thiết bị sai trạm',[['Trạm kiểm kê','Chi nhánh','Mã hàng','Tên hàng','Serial','Đang ở trạm','Tủ','Người kiểm kê']].concat(A.mis.map(({s,r})=>[s.site,s.b,r.code,r.nm,r.ser,r.at,r.cab,r.who])),[12,10,10,50,24,12,12,28]);
  {const L=A.st.filter(s=>s.bkk);if(L.length)addSheet(wb,'Trạm bất khả kháng',[['Mã trạm','Chi nhánh','Lý do / ghi chú','Ngày ghi nhận','Trong giao khoán','Tình trạng']].concat(L.map(s=>[s.site,s.b,s.bkk.note,vnd(s.bkk.d),s.extra?'Không':'Có','Tính là đã kiểm kê'])),[12,10,46,12,12,18])}
  if(D.gk)addSheet(wb,'Trạm chưa kiểm kê',[['Trạm','Chi nhánh','Nhân viên giao khoán','Giá trị tài sản trạm ('+u+')']].concat(A.notyet.map(x=>[x.s,x.b,x.staff,xv(x.v)])),[12,10,32,18]);
- xWrite(wb,'Phan_tich_kiem_ke_'+ymd(new Date())+'.xlsx')}
+ const BB=B.filter(o=>o.tot),T=A.T,f1=v=>Math.round(v*10)/10;
+ xWrite(wb,'Phan_tich_kiem_ke_'+ymd(new Date())+'.xlsx',{title:'Báo cáo phân tích kiểm kê trạm',sub:(A.F.b?'Chi nhánh '+A.F.b:'Toàn mạng'),
+  kpis:[['Tổng trạm',T.tot],['Đã kiểm kê xong',T.done,f1(T.pct)+'%'],['Đang kiểm kê',T.doing],['Chưa kiểm kê',T.none],['Bất khả kháng',T.bk||0],['Thiết bị sai lệch',T.T.thieu+T.T.thua,'thiếu '+T.T.thieu+' · thừa '+T.T.thua],['Vật tư sai lệch',T.V.thieu+T.V.thua,'thiếu '+T.V.thieu+' · thừa '+T.V.thua],...(A.hasPrice?[['Giá trị thiếu ('+u+')',xv(T.vt)]]:[])],
+  charts:[{type:'stack',title:'Tiến độ kiểm kê theo chi nhánh (số trạm)',catName:'Chi nhánh',cats:BB.map(o=>o.b),ser:[{name:'Đã kiểm kê xong',vals:BB.map(o=>o.done),color:'F26F21'},{name:'Đang kiểm kê',vals:BB.map(o=>o.doing),color:'FFC000'},{name:'Chưa kiểm kê',vals:BB.map(o=>o.none),color:'BFBFBF'}]},
+   {type:'doughnut',title:'Tình trạng toàn mạng',catName:'Tình trạng',cats:['Đã kiểm kê xong','Đang kiểm kê','Chưa kiểm kê'],ser:[{name:'Số trạm',vals:[T.done,T.doing,T.none],pc:['F26F21','FFC000','BFBFBF']}]},
+   {type:'col',title:'Tỷ lệ hoàn thành theo chi nhánh (%)',catName:'Chi nhánh',cats:BB.map(o=>o.b),ser:[{name:'% hoàn thành',vals:BB.map(o=>f1(o.pct))}]},
+   ...(A.days.length>1?[{type:'line',title:'Lũy kế trạm hoàn thành theo ngày',catName:'Ngày',cats:A.days.map(r=>vnd(r.d)),ser:[{name:'Lũy kế',vals:A.days.map(r=>r.cum)},{name:'Trong ngày',vals:A.days.map(r=>r.n),color:'1F3864'}],lbl:false}]:[]),
+   ...(A.items.length?[{type:'bar',title:'Top 10 mã hàng thiếu nhiều nhất',catName:'Mã hàng',cats:[...A.items].sort((a,b)=>b.thieu-a.thieu).slice(0,10).map(x=>x.code+' '+String(x.nm||'').slice(0,28)),ser:[{name:'Số lượng thiếu',vals:[...A.items].sort((a,b)=>b.thieu-a.thieu).slice(0,10).map(x=>x.thieu)}]}]:[])]})}
 /* ================= BÁO CÁO KIỂM KÊ (tổng + từng chi nhánh) ================= */
 const KKCC=()=>L3('Căn cứ Kế hoạch số 2026_393795/PL-ASS_DEPT ngày 05/11/2026 về việc kiểm kê tài sản cuối năm 2026 tại Công ty Natcom;','Pursuant to Plan No. 2026_393795/PL-ASS_DEPT dated 05/11/2026 on the 2026 year-end asset inventory at Natcom;','Dapre Plan nimewo 2026_393795/PL-ASS_DEPT dat 05/11/2026 sou envantè byen fen ane 2026 nan Konpayi Natcom;');
 const KKBK=k=>'kk_'+bkL(k),KKBC=(b,k)=>'kkcn_'+b+'_'+bkL(k);
@@ -3006,7 +3147,14 @@ function p3Xls(R){const wb=XLSX.utils.book_new();const G=R.GT;p3XlsDumez(R,wb);
  addSheet(wb,'Chi tiet phieu xuat tram',[['Ngày','Trạm','CN','Mã hàng','Tên hàng','Số lượng','Kho','Số QĐ','Căn cứ']].concat(sts.flatMap(o=>o.rows.flatMap(r=>r.L.map(x=>[vnd(x.l[0]),o.s,o.b,x.l[2],nmL(x.l[2]).split('|')[0].trim(),x.l[3],x.l[5],x.l[6],x.src==='qd'?'Theo QĐ':'Dự đoán'])))),[11,10,8,10,44,9,28,24,10]);
  if(R.TKD)addSheet(wb,'Ton kho '+vnd(R.TKD.d).replace(/\//g,'-'),[['Nhóm hàng','Mã',...BRS,'Dumez','Madeline']].concat(G.map(g=>[g.n,g.codes.join(', '),...BRS.map(b=>(R.TK[g.k]||{})[b]||0),(R.TK[g.k]||{}).DUMEZ||0,(R.TK[g.k]||{}).MADELINE||0])),[40,18,9,9,9,9,9,9,9,9,10,10]);
  if(R.TFL.length)addSheet(wb,'Phieu chuyen kho',[['Ngày','Số phiếu','Từ kho','Đến kho','Từ','Đến','Mã hàng','Tên hàng','Số lượng','File']].concat(R.TFL.map(t=>[vnd(t.d),t.doc,t.from,t.to,p3NN(t.fn),p3NN(t.tn),t.c,nmL(t.c).split('|')[0].trim(),t.q,t.src==='x'?'Tổng xuất':'Tổng nhập'])),[11,20,30,30,9,9,10,44,9,10]);
- xWrite(wb,'Ke_hoach_Phase3_'+ymd(new Date())+'.xlsx')}
+ {const sm=k=>G.reduce((a,g)=>a+(+g[k]||0),0),nd=sm('need'),is=sm('iss'),Gs=[...G].filter(g=>g.need).sort((a,b)=>b.need-a.need).slice(0,12),sh=n=>String(p3Nm?p3Nm(n):n).slice(0,34);
+ const bn=BRS.map(b=>({b,need:G.reduce((a,g)=>a+((R.S[g.k]||{})[b]||{}).need||0,0),iss:G.reduce((a,g)=>a+(((R.S[g.k]||{})[b]||{}).iss||0),0),recv:G.reduce((a,g)=>a+(((R.S[g.k]||{})[b]||{}).recv||0),0)})).filter(o=>o.need||o.iss);
+ const wc={};for(const w of R.W){const t=P3W[w.t][0];wc[t]=(wc[t]||0)+1}
+ xWrite(wb,'Ke_hoach_Phase3_'+ymd(new Date())+'.xlsx',{title:'Báo cáo kế hoạch Phase 3',sub:'QĐ '+String(R.p3&&R.p3.dcn||''),
+  kpis:[['Nhóm hàng',G.length],['Trạm',R.ST3.size],['P3 cần (SL)',nd],['Dumez phải cấp',sm('pin')],['CN đã nhận',sm('recv')],['Đã xuất trạm',is,nd?Math.round(is/nd*1000)/10+'%':''],['Cảnh báo',R.W.length]],
+  charts:[{type:'col',title:'Phân bổ và đã xuất theo chi nhánh (SL)',catName:'Chi nhánh',cats:bn.map(o=>o.b),ser:[{name:'P3 cần',vals:bn.map(o=>o.need)},{name:'CN đã nhận',vals:bn.map(o=>o.recv),color:'FFC000'},{name:'Đã xuất trạm',vals:bn.map(o=>o.iss),color:'1F3864'}]},
+   {type:'bar',title:'Nhóm hàng: cần và đã xuất (top 12)',catName:'Nhóm hàng',cats:Gs.map(g=>sh(g.n)),ser:[{name:'P3 cần',vals:Gs.map(g=>g.need)},{name:'Đã xuất trạm',vals:Gs.map(g=>g.iss),color:'1F3864'}]},
+   ...(Object.keys(wc).length?[{type:'doughnut',title:'Cảnh báo theo loại',catName:'Loại',cats:Object.keys(wc),ser:[{name:'Số cảnh báo',vals:Object.values(wc)}]}]:[])]})}}
 
 
 const p3BS=()=>P3.br?[P3.br]:BRS;
@@ -3171,7 +3319,9 @@ function sumAoa(aoa,keys,sums,cnt='Số dòng'){const H=aoa[0],m=new Map();for(c
  const rows=[...m.values()].sort((a,b)=>String(a.k.join('|')).localeCompare(String(b.k.join('|')),'vi',{numeric:true})).map(o=>[...o.k,o.n,...o.s.map(v=>Math.round(v*1000)/1000)]);
  const tot=['TỔNG',...keys.slice(1).map(()=>''),rows.reduce((a,r)=>a+r[keys.length],0),...sums.map((_,j)=>Math.round(rows.reduce((a,r)=>a+r[keys.length+1+j],0)*1000)/1000)];
  return[[...keys.map(i=>H[i]),cnt,...sums.map(i=>H[i])],...rows,tot]}
-function addSheet(wb,name,aoa,w){if(TRX){aoa=aoa.map(r=>r.map(c=>typeof c==='string'?trS(c):c));name=trS(name)}const ws=XLSX.utils.aoa_to_sheet(aoa);
+const XSHN={"Bao cao kho": ["Warehouse report", "Rapò depo"], "Canh bao": ["Alerts", "Alèt"], "Cap tu Dumez": ["Supply from Dumez", "Livrezon Dumez"], "Chi nhanh": ["Branches", "Branch yo"], "Chi nhanh x nhom": ["Branch x group", "Branch x gwoup"], "Chi tiet": ["Details", "Detay"], "Chi tiet phieu xuat tram": ["Site issue vouchers", "Bon bay sit"], "Chi tiet tram": ["Site details", "Detay sit"], "Danh_sach_tram": ["Site list", "Lis sit"], "Lech": ["Differences", "Diferans"], "Ma chua gan": ["Unmapped codes", "Kòd san plas"], "Ma da du doan": ["Predicted codes", "Kòd prevwa"], "Ngoai giao khoan": ["Outside assignment", "Deyò asiyasyon"], "Nguoi giu TS khong giao": ["Holders not assigned", "Moun ki kenbe san asiyasyon"], "Nhan vien": ["Staff", "Anplwaye"], "Phieu": ["Vouchers", "Bon"], "Phieu chuyen kho": ["Transfer vouchers", "Bon transfè"], "Quyet dinh": ["Decisions", "Desizyon"], "Sai tram - sai ma": ["Wrong site - wrong code", "Move sit - move kòd"], "Tai san": ["Assets", "Byen"], "Tat ca tram": ["All sites", "Tout sit"], "Theo ngay": ["By day", "Pa jou"], "Thong tin": ["Information", "Enfòmasyon"], "Thong_bao": ["Notice", "Avi"], "Tom tat": ["Summary", "Rezime"], "Ton kho": ["Stock", "Stòk"], "Tong hop": ["Summary", "Rezime"], "Tong hop nguyen nhan": ["Causes summary", "Rezime kòz"], "Tong hop nhom hang": ["Item groups summary", "Rezime gwoup atik"], "Tong quan": ["Overview", "Apèsi"], "Tong_hop": ["Summary", "Rezime"], "Tram": ["Sites", "Sit"], "Tram x ma hang": ["Site x item", "Sit x atik"], "Tuyen cap bo ra": ["Cable routes excluded", "Wout kab retire"], "Vat tu tung tram": ["Materials per site", "Materyèl pa sit"], "BatKhaKhang": ["Force majeure", "Fòs majè"]};
+const xShName=n=>{if(!TRX)return n;const i=S.lang==='en'?0:1;n=String(n);if(XSHN[n])return XSHN[n][i];const k=Object.keys(XSHN).sort((a,b)=>b.length-a.length).find(k=>n.startsWith(k+' '));return k?XSHN[k][i]+n.slice(k.length):trS(n)};
+function addSheet(wb,name,aoa,w){if(TRX){aoa=aoa.map(r=>r.map(c=>typeof c==='string'?trS(c):c));name=xShName(name)}const ws=XLSX.utils.aoa_to_sheet(aoa);
  if(!w){const n=Math.max(...aoa.map(r=>r.length),1);w=[];for(let j=0;j<n;j++){let m=6;for(const r of aoa.slice(0,300)){const v=r[j];if(v==null||v==='')continue;m=Math.max(m,Math.min(60,String(typeof v==='number'?nf2.format(v):v).length+2))}w.push(m)}}
  ws['!cols']=w.map(x=>({wch:x}));name=String(name).replace(/[\[\]:*?\/\\]/g,' ').slice(0,31);let nm=name,i=2;while(wb.SheetNames.includes(nm))nm=name.slice(0,28)+' '+i++;XLSX.utils.book_append_sheet(wb,ws,nm)}
 /* Excel có khung, tiêu đề tô màu, lọc tự động */
@@ -3179,17 +3329,122 @@ const XB={style:'thin',color:{rgb:'A6B0C0'}},XBD={top:XB,bottom:XB,left:XB,right
 function xStyle(ws){if(!ws['!ref'])return;const R=XLSX.utils.decode_range(ws['!ref']),cell=(r,c)=>ws[XLSX.utils.encode_cell({r,c})];const nc=R.e.c-R.s.c+1;
  const cnt=r=>{let n=0;for(let c=R.s.c;c<=R.e.c;c++){const x=cell(r,c);if(x&&x.v!==''&&x.v!=null)n++}return n};
  let h=R.s.r;for(let r=R.s.r;r<=Math.min(R.e.r,R.s.r+8);r++){if(cnt(r)>=Math.max(2,Math.ceil(nc*.6))){h=r;break}}
- for(let r=R.s.r;r<h;r++)for(let c=R.s.c;c<=R.e.c;c++){const x=cell(r,c);if(x)x.s={font:{bold:true,sz:r===R.s.r?13:11,color:{rgb:'1F3864'}}}}
+ for(let r=R.s.r;r<h;r++)for(let c=R.s.c;c<=R.e.c;c++){const x=cell(r,c);if(x)x.s={font:{name:'Arial',bold:true,sz:r===R.s.r?13:11,color:{rgb:XO.dk}}}}
  const isTot=r=>{const x=cell(r,R.s.c),y=cell(r,R.s.c+1);return[x,y].some(z=>z&&/^(tổng|cộng|toàn mạng|total|tout rezo|whole network)/i.test(String(z.v||'')))};
  for(let r=h;r<=R.e.r;r++){const hd=r===h,tt=!hd&&isTot(r),zb=!hd&&!tt&&(r-h)%2===0;
   for(let c=R.s.c;c<=R.e.c;c++){const ref=XLSX.utils.encode_cell({r,c});let x=ws[ref];if(!x){x=ws[ref]={t:'s',v:''}}
    const num=x.t==='n';if(num&&!x.z)x.z=Number.isInteger(x.v)?'#,##0':'#,##0.00';
-   x.s=hd?{font:{bold:true,color:{rgb:'FFFFFF'},sz:10.5},fill:{patternType:'solid',fgColor:{rgb:'1F3864'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:XBD}
-    :{font:{sz:10,bold:tt||undefined},fill:tt?{patternType:'solid',fgColor:{rgb:'DCE3EE'}}:zb?{patternType:'solid',fgColor:{rgb:'F5F7FA'}}:undefined,alignment:{vertical:'center',horizontal:num?'right':'left'},border:XBD}}}
+   x.s=hd?{font:{name:'Arial',bold:true,color:{rgb:'FFFFFF'},sz:10},fill:{patternType:'solid',fgColor:{rgb:XO.or}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:XOBD}
+    :{font:{name:'Arial',sz:10,bold:tt||undefined,color:tt?{rgb:XO.dk}:undefined},fill:tt?{patternType:'solid',fgColor:{rgb:XO.tt}}:zb?{patternType:'solid',fgColor:{rgb:XO.zb}}:undefined,alignment:{vertical:'center',horizontal:num?'right':'left'},border:XOBD}}}
  ws['!rows']=ws['!rows']||[];ws['!rows'][h]={hpt:30};
  if(R.e.r>h)ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:h,c:R.s.c},e:{r:R.e.r,c:R.e.c}})}}
 let XSP=null;const xLib=()=>window.XLSXS?Promise.resolve(window.XLSXS):XSP||(XSP=new Promise(ok=>{const X0=window.XLSX,s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';s.onload=()=>{window.XLSXS=window.XLSX;window.XLSX=X0;ok(window.XLSXS)};s.onerror=()=>{window.XLSX=X0;ok(X0)};document.head.appendChild(s)}));
-async function xWrite(wb,name){try{for(const n of wb.SheetNames)xStyle(wb.Sheets[n])}catch(e){console.error(e)}const L=await xLib();L.writeFile(wb,name)}
+/* ===== Biểu đồ Excel thật (chèn drawing + chart XML vào file xlsx) ===== */
+const XC_OR=['F26F21','1F3864','70AD47','FFC000','5B9BD5','A5A5A5','C00000','7030A0','00B0F0','9E480E'];
+const xcEsc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const xcCol=n=>{let s='';n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26|0}return s};
+const xcRef=(sh,c,r1,r2)=>`'${String(sh).replace(/'/g,"''")}'!$${xcCol(c)}$${r1+1}:$${xcCol(c)}$${r2+1}`;
+function xcChartXml(ch,sh){/* ch:{type:'col'|'bar'|'pie'|'line'|'stack'|'doughnut',title,cat:{c,r1,r2},ser:[{name,c,color}],cats,vals} */
+ const pie=ch.type==='pie'||ch.type==='doughnut',line=ch.type==='line',stack=ch.type==='stack'||ch.type==='stackbar';
+ const sp=c=>`<c:spPr><a:solidFill><a:srgbClr val="${c}"/></a:solidFill>${line?`<a:ln w="28575" cap="rnd"><a:solidFill><a:srgbClr val="${c}"/></a:solidFill><a:round/></a:ln>`:''}</c:spPr>`;
+ const txt=(sz,b,c)=>`<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="${sz}" b="${b?1:0}"><a:solidFill><a:srgbClr val="${c||'404040'}"/></a:solidFill><a:latin typeface="Arial"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr>`;
+ const cache=(vals,num)=>num?`<c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="${vals.length}"/>${vals.map((v,i)=>`<c:pt idx="${i}"><c:v>${+v||0}</c:v></c:pt>`).join('')}</c:numCache>`:`<c:strCache><c:ptCount val="${vals.length}"/>${vals.map((v,i)=>`<c:pt idx="${i}"><c:v>${xcEsc(v)}</c:v></c:pt>`).join('')}</c:strCache>`;
+ const ser=ch.ser.map((s,i)=>{const col=s.color||XC_OR[i%XC_OR.length];
+  const dpt=pie?ch.cats.map((_,k)=>`<c:dPt><c:idx val="${k}"/><c:bubble3D val="0"/>${sp((s.pc&&s.pc[k])||XC_OR[k%XC_OR.length])}</c:dPt>`).join(''):'';
+  const lbl=`<c:dLbls>${txt(800,0,pie||stack?'FFFFFF':'404040')}${pie?'<c:dLblPos val="bestFit"/>':''}<c:showLegendKey val="0"/><c:showVal val="${pie?0:ch.lbl===false?0:1}"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="${pie?1:0}"/><c:showBubbleSize val="0"/></c:dLbls>`;
+  return`<c:ser><c:idx val="${i}"/><c:order val="${i}"/><c:tx><c:strRef><c:f>${xcRef(sh,s.c,ch.hr,ch.hr)}</c:f>${cache([s.name],0)}</c:strRef></c:tx>${pie?'':sp(col)}${pie||line?'':'<c:invertIfNegative val="0"/>'}${dpt}${lbl}${line?'<c:marker><c:symbol val="circle"/><c:size val="5"/></c:marker>':''}<c:cat><c:strRef><c:f>${xcRef(sh,ch.cat.c,ch.cat.r1,ch.cat.r2)}</c:f>${cache(ch.cats,0)}</c:strRef></c:cat><c:val><c:numRef><c:f>${xcRef(sh,s.c,ch.cat.r1,ch.cat.r2)}</c:f>${cache(s.vals,1)}</c:numRef></c:val>${line?'<c:smooth val="0"/>':''}</c:ser>`}).join('');
+ const ax=`<c:axId val="5001"/><c:axId val="5002"/>`;
+ let plot;if(pie)plot=ch.type==='doughnut'?`<c:doughnutChart><c:varyColors val="1"/>${ser}<c:firstSliceAng val="0"/><c:holeSize val="55"/></c:doughnutChart>`:`<c:pieChart><c:varyColors val="1"/>${ser}<c:firstSliceAng val="0"/></c:pieChart>`;
+ else if(line)plot=`<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>${ser}<c:marker val="1"/>${ax}</c:lineChart>`;
+ else plot=`<c:barChart><c:barDir val="${ch.type==='bar'||ch.type==='stackbar'?'bar':'col'}"/><c:grouping val="${stack?'stacked':'clustered'}"/><c:varyColors val="0"/>${ser}<c:gapWidth val="55"/>${stack?'<c:overlap val="100"/>':''}${ax}</c:barChart>`;
+ const hb=ch.type==='bar'||ch.type==='stackbar';
+ const axes=pie?'':`<c:catAx><c:axId val="5001"/><c:scaling><c:orientation val="${hb?'maxMin':'minMax'}"/></c:scaling><c:delete val="0"/><c:axPos val="${hb?'l':'b'}"/><c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="BFBFBF"/></a:solidFill></a:ln></c:spPr>${txt(800,0)}<c:crossAx val="5002"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx><c:valAx><c:axId val="5002"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="${hb?'b':'l'}"/><c:majorGridlines><c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="EDEDED"/></a:solidFill></a:ln></c:spPr></c:majorGridlines><c:numFmt formatCode="#,##0" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln><a:noFill/></a:ln></c:spPr>${txt(800,0)}<c:crossAx val="5001"/><c:crosses val="${hb?'max':'autoZero'}"/><c:crossBetween val="between"/></c:valAx>`;
+ const leg=ch.ser.length>1||pie?`<c:legend><c:legendPos val="${pie?'r':'b'}"/><c:overlay val="0"/>${txt(800,0)}</c:legend>`:'';
+ return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:roundedCorners val="0"/><c:chart><c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1200" b="1"><a:solidFill><a:srgbClr val="C55A11"/></a:solidFill><a:latin typeface="Arial"/></a:defRPr></a:pPr><a:r><a:rPr lang="en-US" sz="1200" b="1"><a:solidFill><a:srgbClr val="C55A11"/></a:solidFill><a:latin typeface="Arial"/></a:rPr><a:t>${xcEsc(ch.title)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>${plot}${axes}</c:plotArea>${leg}<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart><c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln w="9525"><a:solidFill><a:srgbClr val="F4B183"/></a:solidFill></a:ln></c:spPr></c:chartSpace>`}
+/* charts:[{sheetIdx, sheetName, list:[{...ch, at:{c1,r1,c2,r2}}]}] ; data: Uint8Array of xlsx -> Uint8Array */
+function xcInject(X,data,charts){const CFB=X.CFB;const z=CFB.read(data,{type:'array'});
+ const fe=p=>{const i=z.FullPaths.findIndex(x=>x===z.FullPaths[0]+p);return i>=0?z.FileIndex[i]:null};const get=p=>{const e=fe(p);return e?new TextDecoder().decode(e.content):null};
+ const put=(p,s)=>{const b=new TextEncoder().encode(s);const e=fe(p);if(e){e.content=b;e.size=b.length}else CFB.utils.cfb_add(z,'/'+p,b)};
+ let ct=get('[Content_Types].xml');let nC=0,nD=0;
+ const wbx=get('xl/workbook.xml'),wrel=get('xl/_rels/workbook.xml.rels');
+ for(const g of charts){if(!g.list.length)continue;
+  /* tìm file sheet theo tên */
+  const m=new RegExp(`<sheet [^>]*name="${xcEsc(g.sheetName).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}"[^>]*r:id="([^"]+)"`).exec(wbx)||new RegExp(`<sheet [^>]*r:id="([^"]+)"[^>]*name="${xcEsc(g.sheetName).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}"`).exec(wbx);if(!m)continue;
+  const rm=new RegExp(`<Relationship [^>]*Id="${m[1]}"[^>]*Target="([^"]+)"`).exec(wrel)||new RegExp(`<Relationship [^>]*Target="([^"]+)"[^>]*Id="${m[1]}"`).exec(wrel);if(!rm)continue;
+  const sp='xl/'+rm[1].replace(/^\/?xl\//,'').replace(/^\.\//,''),sf=sp.split('/').pop();
+  const d=++nD;let anc='',drel='';
+  g.list.forEach((ch,i)=>{const n=++nC;put(`xl/charts/chart${n}.xml`,xcChartXml(ch,g.sheetName));ct=ct.replace('</Types>',`<Override PartName="/xl/charts/chart${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/></Types>`);
+   drel+=`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart${n}.xml"/>`;
+   const a=ch.at;anc+=`<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>${a.c1}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${a.r1}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>${a.c2}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${a.r2}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${i+2}" name="Chart ${i+1}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="rId${i+1}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>`});
+  put(`xl/drawings/drawing${d}.xml`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${anc}</xdr:wsDr>`);
+  put(`xl/drawings/_rels/drawing${d}.xml.rels`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${drel}</Relationships>`);
+  ct=ct.replace('</Types>',`<Override PartName="/xl/drawings/drawing${d}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/></Types>`);
+  const rp=sp.replace(sf,'_rels/'+sf+'.rels');let rr=get(rp)||`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>`;
+  rr=rr.replace('</Relationships>',`<Relationship Id="rIdXc${d}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${d}.xml"/></Relationships>`);put(rp,rr);
+  let sx=get(sp);if(!/xmlns:r=/.test(sx.slice(0,600)))sx=sx.replace('<worksheet ','<worksheet xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ');
+  const tag=`<drawing r:id="rIdXc${d}"/>`,mm=/<(legacyDrawing|legacyDrawingHF|picture|oleObjects|controls|webPublishItems|tableParts|extLst)[ >\/]/.exec(sx);
+  sx=mm?sx.slice(0,mm.index)+tag+sx.slice(mm.index):sx.replace('</worksheet>',tag+'</worksheet>');put(sp,sx)}
+ put('[Content_Types].xml',ct);return CFB.write(z,{fileType:'zip',type:'array',compression:true})}
+
+/* ===== Excel: màu cam, sheet Tổng quan có biểu đồ, theo ngôn ngữ đang chọn ===== */
+const XO={or:'F26F21',dk:'C55A11',lt:'FDE9D9',zb:'FFF6F0',tt:'FBD5B5',bd:'F4B183',tx:'404040'};
+const XOB={style:'thin',color:{rgb:XO.bd}},XOBD={top:XOB,bottom:XOB,left:XOB,right:XOB};
+const xT=s=>typeof s==='string'?trS(s):s;
+/* tự tìm bảng tổng hợp trong file để vẽ biểu đồ */
+function xovAuto(wb){const out=[];const totRe=/^(tổng|cộng|toàn mạng|total|tout rezo|whole network|tòtal)/i,skipH=/^(stt|no|%|mã|ma |code|tỷ lệ|ty le|ngày|date|dat)/i;
+ for(const n of wb.SheetNames){const ws=wb.Sheets[n];if(!ws['!ref'])continue;const A=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});if(A.length<3)continue;
+  let h=-1;for(let i=0;i<Math.min(8,A.length);i++){if(A[i].filter(v=>v!==''&&v!=null).length>=2){h=i;break}}if(h<0)continue;
+  const H=A[h],D=A.slice(h+1).filter(r=>r.some(v=>v!==''&&v!=null)&&!totRe.test(String(r[0]||''))&&!totRe.test(String(r[1]||'')));if(D.length<2||D.length>60)continue;
+  const cc=H.findIndex((_,j)=>D.filter(r=>typeof r[j]==='string'&&r[j].trim()).length>=D.length*.8);if(cc<0)continue;
+  const nums=H.map((x,j)=>j).filter(j=>j!==cc&&H[j]!==''&&!skipH.test(String(H[j]).trim())&&D.filter(r=>typeof r[j]==='number').length>=D.length*.7&&D.some(r=>r[j]));if(!nums.length)continue;
+  const mx=j=>Math.max(...D.map(r=>Math.abs(+r[j]||0)));const m0=mx(nums[0]);const ns=nums.filter(j=>{const m=mx(j);return m>0&&m>=m0/8&&m<=m0*8}).slice(0,3);
+  const dt=D.filter(r=>/^\d{1,2}\/\d{1,2}\/\d{4}$|^\d{4}-\d{2}(-\d{2})?$/.test(String(r[cc]).trim())).length>=D.length*.8;
+  out.push({sheet:n,h,cc,nums:ns.length?ns:[nums[0]],H,D,dt,score:(D.length<=12?0:1)+(dt?0:0)})}
+ return out.sort((a,b)=>a.score-b.score).slice(0,3)}
+/* ov: {title, sub, kpis:[[nhãn,giá trị,ghi chú]], charts:[{type,title,cats,ser:[{name,vals}]}]} */
+function xovBuild(wb,ov,fname){ov=ov?{...ov}:{};
+ const old=wb.SheetNames.find(n=>/^(tong quan|tổng quan|overview|apèsi)$/i.test(n.trim()));
+ if(old){const A=XLSX.utils.sheet_to_json(wb.Sheets[old],{header:1,defval:''});if(!ov.title&&A[0]&&A[0][0])ov.title=String(A[0][0]);if(!ov.kpis){ov.kpis=[];for(const r of A.slice(1))for(let j=0;j+1<r.length;j+=2)if(typeof r[j]==='string'&&r[j]&&(typeof r[j+1]==='number'||(typeof r[j+1]==='string'&&r[j+1]&&r[j+1].length<40)))ov.kpis.push([r[j],r[j+1]])}
+  delete wb.Sheets[old];wb.SheetNames.splice(wb.SheetNames.indexOf(old),1)}const L=[],sty={},merges=[];let r=0;const set=(rr,c,v,s)=>{(L[rr]=L[rr]||[])[c]=v;if(s)sty[rr+','+c]=s};
+ const title=xT(ov.title||String(fname||'').replace(/\.xlsx$/,'').replace(/_/g,' '));
+ set(0,0,title.toUpperCase(),{font:{bold:true,sz:16,color:{rgb:XO.dk}}});
+ set(1,0,[xT('Ngày xuất')+': '+new Date().toLocaleString(S.lang==='vi'?'vi-VN':'en-GB'),xT(ov.sub||''),'NATCOM S.A. – '+xT('Phòng Quản lý tài sản')].filter(Boolean).join(' · '),{font:{italic:true,sz:9,color:{rgb:'7F7F7F'}}});
+ r=3;const K=(ov.kpis||[]).filter(k=>k&&k[1]!==''&&k[1]!=null).slice(0,12);
+ /* ô KPI: 4 ô mỗi hàng, mỗi ô 2 cột */
+ for(let i=0;i<K.length;i++){const rr=r+Math.floor(i/4)*3,cc=1+(i%4)*3;const[l,v,nt]=K[i];
+  set(rr,cc,xT(l),{font:{bold:true,sz:9,color:{rgb:'FFFFFF'}},fill:{patternType:'solid',fgColor:{rgb:XO.or}},alignment:{horizontal:'left',vertical:'center',wrapText:true},border:XOBD});set(rr,cc+1,'',{fill:{patternType:'solid',fgColor:{rgb:XO.or}},border:XOBD});merges.push([rr,cc,rr,cc+1]);
+  set(rr+1,cc,v,{font:{bold:true,sz:16,color:{rgb:XO.dk}},fill:{patternType:'solid',fgColor:{rgb:XO.lt}},alignment:{horizontal:'center',vertical:'center'},border:XOBD,numFmt:typeof v==='number'&&!Number.isInteger(v)?'#,##0.00':'#,##0'});set(rr+1,cc+1,'',{fill:{patternType:'solid',fgColor:{rgb:XO.lt}},border:XOBD});merges.push([rr+1,cc,rr+1,cc+1]);
+  if(nt){set(rr+2,cc,xT(nt),{font:{sz:8,italic:true,color:{rgb:'7F7F7F'}},alignment:{wrapText:true,vertical:'top'}});merges.push([rr+2,cc,rr+2,cc+1])}}
+ r+=K.length?Math.ceil(K.length/4)*3+1:0;
+ /* danh mục các sheet */
+ const shs=wb.SheetNames.map(n=>{const ws=wb.Sheets[n],R0=ws['!ref']?XLSX.utils.decode_range(ws['!ref']):null;return[n,R0?R0.e.r:0]});
+ let charts=ov.charts;if(!charts){charts=[];for(const a of xovAuto(wb)){let D=a.D,top=false;if(a.dt){const k=x=>{const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(x).trim());return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):String(x)};D=[...D].sort((x,y)=>k(x[a.cc]).localeCompare(k(y[a.cc]))).slice(-31)}else if(D.length>15){top=true;D=[...D].sort((x,y)=>(+y[a.nums[0]]||0)-(+x[a.nums[0]]||0)).slice(0,15)}
+   charts.push({type:a.dt?'line':D.length>8?'bar':'col',lbl:a.dt?false:undefined,title:a.sheet+(top?' – top 15':''),catName:String(a.H[a.cc]),cats:D.map(x=>String(x[a.cc])),ser:a.nums.map(j=>({name:String(a.H[j]),vals:D.map(x=>+x[j]||0)}))})}}
+ const CH=[];charts=charts.filter(c=>c&&c.cats&&c.cats.length&&c.ser.some(s=>s.vals.some(v=>v)));
+ for(const c of charts){const n=c.cats.length,hgt=Math.max(16,c.type==='bar'||c.type==='stackbar'?Math.min(30,n+6):16);
+  set(r,0,xT(c.title),{font:{bold:true,sz:11,color:{rgb:XO.dk}}});const hr=r+1;
+  set(hr,0,xT(c.catName||'Mục'),{font:{bold:true,color:{rgb:'FFFFFF'},sz:9},fill:{patternType:'solid',fgColor:{rgb:XO.or}},border:XOBD,alignment:{horizontal:'center'}});
+  c.ser.forEach((s,j)=>set(hr,1+j,xT(s.name),{font:{bold:true,color:{rgb:'FFFFFF'},sz:9},fill:{patternType:'solid',fgColor:{rgb:XO.or}},border:XOBD,alignment:{horizontal:'center',wrapText:true}}));
+  c.cats.forEach((ct,i)=>{const zb=i%2?{patternType:'solid',fgColor:{rgb:XO.zb}}:undefined;set(hr+1+i,0,xT(ct),{font:{sz:9},fill:zb,border:XOBD});c.ser.forEach((s,j)=>set(hr+1+i,1+j,s.vals[i],{font:{sz:9},fill:zb,border:XOBD,numFmt:Number.isInteger(s.vals[i])?'#,##0':'#,##0.0'}))});
+  const nc=Math.max(4,c.ser.length+1);CH.push({type:c.type,title:xT(c.title),hr,cat:{c:0,r1:hr+1,r2:hr+n},cats:c.cats.map(xT),ser:c.ser.map((s,j)=>({name:xT(s.name),c:1+j,vals:s.vals,color:s.color,pc:s.pc})),lbl:c.lbl,at:{c1:nc+1,r1:r,c2:nc+11,r2:r+hgt}});
+  r+=Math.max(hgt,n+3)+2}
+ set(r,0,xT('Các sheet trong file'),{font:{bold:true,sz:11,color:{rgb:XO.dk}}});r++;
+ set(r,0,xT('Sheet'),{font:{bold:true,color:{rgb:'FFFFFF'},sz:9},fill:{patternType:'solid',fgColor:{rgb:XO.or}},border:XOBD});set(r,1,xT('Số dòng'),{font:{bold:true,color:{rgb:'FFFFFF'},sz:9},fill:{patternType:'solid',fgColor:{rgb:XO.or}},border:XOBD});r++;
+ for(const[n,k]of shs){set(r,0,n,{font:{sz:9,color:{rgb:'0563C1'},underline:true},border:XOBD});sty[r+',0'].link="#'"+n.replace(/'/g,"''")+"'!A1";set(r,1,k,{font:{sz:9},border:XOBD,numFmt:'#,##0'});r++}
+ for(let i=0;i<L.length;i++)L[i]=L[i]||[];
+ const ws=XLSX.utils.aoa_to_sheet(L);for(const k in sty){const[rr,cc]=k.split(',').map(Number),ref=XLSX.utils.encode_cell({r:rr,c:cc});let x=ws[ref];if(!x)x=ws[ref]={t:'s',v:''};const st=sty[k];if(st.numFmt){x.z=st.numFmt}if(st.link){x.l={Target:st.link}}const{numFmt,link,...s2}=st;x.s=s2}
+ ws['!merges']=merges.map(([a,b,c,d])=>({s:{r:a,c:b},e:{r:c,c:d}}));
+ const w0=Math.min(46,Math.max(16,...charts.flatMap(c=>c.cats.map(x=>String(xT(x)).length+2)),...shs.map(x=>x[0].length+2)));ws['!cols']=[{wch:w0},...Array.from({length:14},()=>({wch:12}))];
+ ws['!rows']=[{hpt:26}];for(let i=0;i<K.length;i++){const rr=3+Math.floor(i/4)*3;ws['!rows'][rr]={hpt:28};ws['!rows'][rr+1]={hpt:30}}
+ ws['!ov']=1;const nm=String(xT('Tổng quan')).slice(0,31);wb.SheetNames.unshift(nm);wb.Sheets[nm]=ws;return{sheetName:nm,list:CH}}
+
+/* ov: false = không tạo Tổng quan; object = tổng quan tự viết; bỏ trống = tự tìm bảng để vẽ */
+async function xWrite(wb,name,ov){let G=null;if(TRX){name=String(name)}
+ try{if(ov!==false)G=xovBuild(wb,ov,name)}catch(e){console.error(e);G=null}
+ try{for(const n of wb.SheetNames)if(!wb.Sheets[n]['!ov'])xStyle(wb.Sheets[n])}catch(e){console.error(e)}
+ const L=await xLib();if(!G||!G.list.length||!L.CFB){L.writeFile(wb,name);return}
+ try{const d=L.write(wb,{type:'array',bookType:'xlsx'});const out=xcInject(L,new Uint8Array(d),[G]);const bl=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}catch(e){console.error(e);L.writeFile(wb,name)}}
 const xv=v=>Math.round(v/rt()*100)/100;
 async function xlsAll(){ld('Đang tạo file Excel…');try{const wb=XLSX.utils.book_new(),r=await prep(),u=uName();
  if(r){const rows=r.rows.filter(o=>inBr(o.b));const ex=rows.filter(exTT);const s=k=>ex.reduce((a,o)=>a+o[k],0);
