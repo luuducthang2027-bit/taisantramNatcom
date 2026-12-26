@@ -2245,7 +2245,7 @@ function kkRender(){const K=KKX.K,base=kkBase(K),A=kkAgg(base,KKX.F);KKX.A=A;con
  const box=$('#kkB'),B=Object.values(A.B).filter(o=>o.tot||o.done||o.doing).sort((a,b)=>b.pct-a.pct),bk=b=>':'+b;
  const stTag=s=>s.bkk?'<span class="tag info" title="'+esc(s.bkk.note)+'">Bất khả kháng</span>':s.done?'<span class="tag ok">Hoàn thành</span>':'<span class="tag warn">Đang kiểm kê</span>';
  if(KKX.sub==='tq'){box.innerHTML=`<div class="g2"><div class="card"><h3>Tiến độ theo chi nhánh <small>trạm đã kiểm kê xong / tổng trạm · bấm để xem</small></h3>${B.map(o=>hbar(o.b,o.pct,o.done+'/'+o.tot,dn1f(o.pct)+'%',{c:bc(o.b),pv:o.tot?(o.done+o.doing)/o.tot*100:0,click:'kk:br:'+o.b,tipT:`${o.b}: xong ${o.done}, đang ${o.doing}, chưa ${o.none}`})).join('')}
-  <p class="mu" style="margin:6px 0 0;font-size:12px">Thanh đậm: đã xong; thanh nhạt: có dữ liệu (xong + đang kiểm kê).${A.outGK?` Có ${A.outGK} trạm đã kiểm kê nhưng mã trạm không có trong danh sách giao khoán (không tính vào tiến độ, xem ở tab Theo trạm).`:''}</p></div>
+  <p class="mu" style="margin:6px 0 0;font-size:12px">Thanh đậm: đã xong; thanh nhạt: có dữ liệu (xong + đang kiểm kê).${A.outGK?` Có <a class="kkl" data-kk="ogv">${A.outGK} trạm</a> đã kiểm kê nhưng mã trạm không có trong danh sách giao khoán (không tính vào tiến độ). <button class="btn s" type="button" data-kk="og">Tải Excel xem nguyên nhân</button>`:''}</p></div>
   <div class="card"><h3>Trạm hoàn thành theo ngày <small>bấm cột để xem trạm</small></h3>${A.days.length?fig(kkDays(A.days,210),210)+kkLeg(BRS.filter(b=>A.days.some(r=>r.m[b]))):'<p class="mu">Chưa có trạm hoàn thành.</p>'}</div></div><div class="gap"></div>
   <div class="card"><h3>Số liệu từng chi nhánh <small>bấm vào số để xem chi tiết</small></h3><p class="mu" style="margin:-4px 0 8px;font-size:12px">"Đã xong" = trạm có đủ thời gian kết thúc ở mọi dòng.${A.hasDash?' "Đã bấm hoàn thành" = số trên dashboard của tool kiểm kê.':''}</p>${tbl('kkb',[{h:'Chi nhánh',k:'b',l:1,f:x=>`<b>${kkA(x.b,'br:'+x.b)}</b>`},{h:'Tổng trạm',k:'tot'},{h:'Đã xong',k:'done',f:x=>kkA(x.done,'st:done'+bk(x.b))||0},...(A.hasDash?[{h:'Đã bấm hoàn thành',k:'dd',f:x=>x.dd??''}]:[]),{h:'Đang KK',k:'doing',f:x=>kkA(x.doing,'st:doing'+bk(x.b))||0},{h:'Chưa KK',k:'none',f:x=>kkA(x.none,'chua:'+x.b)||0},{h:'Hoàn thành',k:'pct',f:x=>`<b class="${x.pct<20?'red':''}">${dn1f(x.pct)}%</b>`},
    {h:'TB đạt',v:x=>x.T.ok,f:x=>kkA(x.T.ok,'rows:T:ok'+bk(x.b))||0},{h:'TB thiếu',v:x=>x.T.thieu,f:x=>kkA(x.T.thieu,'rows:T:thieu'+bk(x.b),'red')},{h:'TB thừa',v:x=>x.T.thua,f:x=>kkA(x.T.thua,'rows:T:thua'+bk(x.b))},{h:'Tỷ lệ sai TB',v:x=>kkRate(x.T),f:x=>dn1f(kkRate(x.T))+'%'},{h:'VT đạt',v:x=>x.V.ok,f:x=>kkA(x.V.ok,'rows:V:ok'+bk(x.b))||0},{h:'VT thiếu',v:x=>x.V.thieu,f:x=>kkA(x.V.thieu,'rows:V:thieu'+bk(x.b),'red')},{h:'VT thừa',v:x=>x.V.thua,f:x=>kkA(x.V.thua,'rows:V:thua'+bk(x.b))},{h:'Tỷ lệ sai VT',v:x=>kkRate(x.V),f:x=>dn1f(kkRate(x.V))+'%'},
@@ -2304,7 +2304,28 @@ function kkClick(e){const a=e.target.closest('[data-kk],[data-go^="kk:"]');if(!a
  else if(t==='rows')kkRowsDr(`${trS(TT[x])} ${trS(SS[y])}${z?' · '+z:''}`,kkPick(A,x,y,z),x==='A'&&y!=='ok');
  else if(t==='day')kkStDr(`${trS('Trạm hoàn thành ngày')} ${vnd(x)}${y?' · '+y:''}`,A.st.filter(s=>s.done&&s.inGK&&s.day===x&&(!y||s.b===y)));
  else if(t==='pb')kkStDr(`${trS('Người kiểm kê')} · ${x}`,null,A.ppl.filter(p=>p.b.split(', ').includes(x)));
+ else if(t==='og')kkOutXls(A);
+ else if(t==='ogv')kkStDr(trS('Trạm đã kiểm kê nhưng không có trong giao khoán'),A.st.filter(s=>!s.inGK&&BRS.includes(s.b)));
  else if(t==='tram'){const s=A.st.find(s=>s.k===g.slice(5));if(s)kkOpen(s)}}
+/* trạm đã kiểm kê nhưng không có trong giao khoán: tìm nguyên nhân */
+function kkOutWhy(s,base){const z=res(s.tram)||{},zs=(z.s||'').replace(/\*$/,''),norm=x=>noAcc(String(x||'')).toUpperCase().replace(/[^A-Z0-9]/g,'');
+ const GKs=[...base.GK.keys()],n0=norm(s.tram);let sug='',why,fix;
+ const stk=D.gk?D.gk.rows.some(r=>gkStock(r)&&(()=>{const g=gkSite(r);return g&&g.s.replace(/\*$/,'')===zs})()):false;
+ const eq=GKs.find(k=>norm(k)===n0);
+ if(eq){sug=eq;why='Mã ghi trên tool kiểm kê khác cách viết (khoảng trắng, dấu gạch, chữ thường) so với giao khoán';fix='Sửa mã trạm trên tool kiểm kê thành '+eq}
+ else if(stk){why='Trạm có trong file giao khoán nhưng ghi là STOCK (kho), nên không tính là trạm giao khoán';fix='Kiểm tra lại dòng giao khoán của trạm này'}
+ else if(z.k==='ok'){why='Mã trạm đúng, có trong danh sách trạm nhưng CHƯA có trong file giao khoán';fix='Bổ sung trạm vào file giao khoán (ghi nhân viên giao khoán), hoặc xác nhận trạm đã huỷ/không giao khoán'}
+ else{why='Mã trạm không có trong danh sách trạm (có thể gõ sai hoặc mã cũ / mã cosite)';fix='Kiểm tra lại mã trạm thực tế, sửa trên tool kiểm kê'}
+ if(!sug&&z.k!=='ok'){const p=n0.replace(/\d+$/,''),d=n0.replace(/^\D+/,'');let best=null,bd=9;for(const k of GKs){const nk=norm(k);if(nk.slice(0,2)!==n0.slice(0,2)&&nk.replace(/^\D+/,'')!==d)continue;const v=lev(nk,n0);if(v<bd){bd=v;best=k}}if(best&&bd<=2)sug=best}
+ if(sug&&!eq&&z.k!=='ok'){fix='Có thể là trạm '+sug+' – kiểm tra rồi sửa mã trên tool kiểm kê'}
+ const sb=z.b&&z.b!=='?'?z.b:'';return{std:zs,inList:z.k==='ok',sb,why,fix,sug,v:base.SV.get(zs)||0,brx:sb&&sb!==s.b}}
+function kkOutXls(A){const base=KKX.base,u=uName(),L=A.st.filter(s=>!s.inGK&&BRS.includes(s.b));if(!L.length){toast('Không có trạm nào ngoài giao khoán');return}
+ const W=L.map(s=>({s,w:kkOutWhy(s,base)}));
+ const det=[['Mã trạm ghi trên kiểm kê','Mã trạm chuẩn','Chi nhánh (theo kiểm kê)','Chi nhánh (theo danh sách trạm)','Sheet kiểm kê','Tình trạng','Số dòng','Người kiểm kê','Ngày kiểm kê cuối','Có trong danh sách trạm','Giá trị tài sản trạm ('+u+')','Nguyên nhân','Mã giao khoán gần đúng','Hướng xử lý']]
+  .concat(W.sort((a,b)=>a.s.b.localeCompare(b.s.b)||a.w.why.localeCompare(b.w.why)||a.s.tram.localeCompare(b.s.tram)).map(({s,w})=>[s.tram,w.std,s.b,w.sb+(w.brx?' (khác chi nhánh)':''),s.tab,s.done?'Hoàn thành':'Đang kiểm kê',s.n,s.ppl.join(', '),kkD(s.last),w.inList?'Có':'Không',xv(w.v),w.why,w.sug,w.fix]));
+ const R=[...new Set(W.map(x=>x.w.why))];const th=[['Nguyên nhân',...BRS,'Cộng']].concat(R.map(r=>[r,...BRS.map(b=>W.filter(x=>x.w.why===r&&x.s.b===b).length),W.filter(x=>x.w.why===r).length]),[['Cộng',...BRS.map(b=>W.filter(x=>x.s.b===b).length),W.length]]);
+ const wb=XLSX.utils.book_new();addSheet(wb,'Tong hop nguyen nhan',th,[70,...BRS.map(()=>8),8]);addSheet(wb,'Chi tiet tram',det,[16,13,12,16,10,13,8,30,13,10,14,60,14,60]);
+ xWrite(wb,'Tram_kiem_ke_ngoai_giao_khoan_'+ymd(new Date())+'.xlsx')}
 function kkStDr(title,L,ppl){if(ppl){openDr(`<h2>${esc(title)}</h2><div class="card">${tbl('kkdp',[{h:'Người kiểm kê',k:'p',l:1},{h:'Số trạm',k:'st'},{h:'Đã xong',k:'done'},{h:'Số dòng',k:'rows'},{h:'Dòng sai lệch',k:'bad'},{h:'Lần cuối',k:'last',l:1,f:x=>kkD(x.last)}],ppl,{sk:1,click:x=>kkStDr(trS('Người kiểm kê')+': '+x.p,KKX.A.st.filter(s=>s.ppl.includes(x.p)))})}</div>`);return}
  const sm=L.reduce((a,s)=>(a.t+=s.T.thieu+s.T.thua,a.v+=s.V.thieu+s.V.thua,a.vt+=s.vt,a),{t:0,v:0,vt:0});
  openDr(`<h2>${esc(title)} <small class="mu">${L.length} trạm</small></h2><div class="k">${kpi('Số trạm',L.length,'')}${kpi('Thiết bị sai lệch',sm.t,'','w')}${kpi('Vật tư sai lệch',sm.v,'','w')}${KKX.A.hasPrice?kpi('Giá trị thiếu',C(sm.vt),'','w'):''}</div>
