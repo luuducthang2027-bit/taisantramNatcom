@@ -822,7 +822,7 @@ const ld=t=>{const e=$('#ld');if(t){e.textContent=trS(t);e.classList.add('on')}e
 function toast(t,ms=2600){ld(t);clearTimeout(toast.h);toast.h=setTimeout(()=>ld(''),ms)}
 /* ----- định dạng tiền ----- */
 const S={cfg:{...CFG0},unit:'USD',A:'',B:'',br:'',tab:'dash',admin:false,user:null,lang:'vi'};
-try{S.unit=localStorage.getItem('tts_unit')||'USD';S.lang=localStorage.getItem('tts_lang')||'vi'}catch(e){}
+try{S.unit=localStorage.getItem('tts_unit')||'USD';S.lang=localStorage.getItem('tts_lang')||'en'}catch(e){}
 const rt=()=>S.unit==='USD'&&S.cfg.rate>0?S.cfg.rate:1;
 const nf0=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:0}),nf1=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1}),nf2=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2});
 const F=v=>{const x=v/rt();return Math.abs(x)<10&&x!==0?nf2.format(x):nf0.format(x)};
@@ -3179,7 +3179,9 @@ const dl=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObje
 /* ===== ADMIN ===== */
 function adminLogin(){toast('Việc này cần tài khoản admin. Đăng nhập admin ở trang chủ AssetHome rồi mở lại tool.',5000)}
 /* ===== XUẤT EXCEL ===== */
-const aoaS=a=>XLSX.utils.aoa_to_sheet(TRX?a.map(r=>r.map(c=>typeof c==='string'?trS(c):c)):a);
+/* file Excel không dùng tiếng Việt: giao diện VI (hoặc đang tắt dịch) thì mượn từ điển tiếng Anh lúc tạo sheet */
+let ENX=null;function xEn(f){if(TRX)return f();const l=S.lang,a=TRX,b=TRM,c=TRW;try{S.lang='en';if(ENX)[TRX,TRM,TRW]=ENX;else{buildTr();ENX=[TRX,TRM,TRW]}return f()}finally{S.lang=l;TRX=a;TRM=b;TRW=c}}
+const aoaS=a=>xEn(()=>XLSX.utils.aoa_to_sheet(a.map(r=>r.map(c=>typeof c==='string'?trS(c):c))));
 /* bảng tổng hợp từ bảng chi tiết: gom theo cột keys (chỉ số), đếm dòng, cộng cột sums */
 function sumAoa(aoa,keys,sums,cnt='Số dòng'){const H=aoa[0],m=new Map();for(const r of aoa.slice(1)){const k=keys.map(i=>r[i]??'').join('\u0001');let o=m.get(k);if(!o){o={k:keys.map(i=>r[i]??''),n:0,s:sums.map(()=>0)};m.set(k,o)}o.n++;sums.forEach((i,j)=>{const v=typeof r[i]==='number'?r[i]:parseFloat(r[i]);if(isFinite(v))o.s[j]+=v})}
  const rows=[...m.values()].sort((a,b)=>String(a.k.join('|')).localeCompare(String(b.k.join('|')),'vi',{numeric:true})).map(o=>[...o.k,o.n,...o.s.map(v=>Math.round(v*1000)/1000)]);
@@ -3187,7 +3189,8 @@ function sumAoa(aoa,keys,sums,cnt='Số dòng'){const H=aoa[0],m=new Map();for(c
  return[[...keys.map(i=>H[i]),cnt,...sums.map(i=>H[i])],...rows,tot]}
 const XSHN={"Tong hop theo tram": ["Summary by site", "Rezime pa sit"], "Ma hang va tram": ["Items and sites", "Atik ak sit"], "Tong hop ma hang": ["Item summary", "Rezime atik"], "Chi tiet theo tram": ["Details by site", "Detay pa sit"], "Bao cao kho": ["Warehouse report", "Rapò depo"], "Canh bao": ["Alerts", "Alèt"], "Cap tu Dumez": ["Supply from Dumez", "Livrezon Dumez"], "Chi nhanh": ["Branches", "Branch yo"], "Chi nhanh x nhom": ["Branch x group", "Branch x gwoup"], "Chi tiet": ["Details", "Detay"], "Chi tiet phieu xuat tram": ["Site issue vouchers", "Bon bay sit"], "Chi tiet tram": ["Site details", "Detay sit"], "Danh_sach_tram": ["Site list", "Lis sit"], "Lech": ["Differences", "Diferans"], "Ma chua gan": ["Unmapped codes", "Kòd san plas"], "Ma da du doan": ["Predicted codes", "Kòd prevwa"], "Ngoai giao khoan": ["Outside assignment", "Deyò asiyasyon"], "Nguoi giu TS khong giao": ["Holders not assigned", "Moun ki kenbe san asiyasyon"], "Nhan vien": ["Staff", "Anplwaye"], "Phieu": ["Vouchers", "Bon"], "Phieu chuyen kho": ["Transfer vouchers", "Bon transfè"], "Quyet dinh": ["Decisions", "Desizyon"], "Sai tram - sai ma": ["Wrong site - wrong code", "Move sit - move kòd"], "Tai san": ["Assets", "Byen"], "Tat ca tram": ["All sites", "Tout sit"], "Theo ngay": ["By day", "Pa jou"], "Thong tin": ["Information", "Enfòmasyon"], "Thong_bao": ["Notice", "Avi"], "Tom tat": ["Summary", "Rezime"], "Ton kho": ["Stock", "Stòk"], "Tong hop": ["Summary", "Rezime"], "Tong hop nguyen nhan": ["Causes summary", "Rezime kòz"], "Tong hop nhom hang": ["Item groups summary", "Rezime gwoup atik"], "Tong quan": ["Overview", "Apèsi"], "Tong_hop": ["Summary", "Rezime"], "Tram": ["Sites", "Sit"], "Tram x ma hang": ["Site x item", "Sit x atik"], "Tuyen cap bo ra": ["Cable routes excluded", "Wout kab retire"], "Vat tu tung tram": ["Materials per site", "Materyèl pa sit"], "BatKhaKhang": ["Force majeure", "Fòs majè"]};
 const xShName=n=>{if(!TRX)return n;const i=S.lang==='en'?0:1;n=String(n);if(XSHN[n])return XSHN[n][i];const k=Object.keys(XSHN).sort((a,b)=>b.length-a.length).find(k=>n.startsWith(k+' '));return k?XSHN[k][i]+n.slice(k.length):trS(n)};
-function addSheet(wb,name,aoa,w){if(TRX){aoa=aoa.map(r=>r.map(c=>typeof c==='string'?trS(c):c));name=xShName(name)}const ws=XLSX.utils.aoa_to_sheet(aoa);
+function addSheet(wb,name,aoa,w){return xEn(()=>addSheet0(wb,name,aoa,w))}
+function addSheet0(wb,name,aoa,w){if(TRX){aoa=aoa.map(r=>r.map(c=>typeof c==='string'?trS(c):c));name=xShName(name)}const ws=XLSX.utils.aoa_to_sheet(aoa);
  if(!w){const n=Math.max(...aoa.map(r=>r.length),1);w=[];for(let j=0;j<n;j++){let m=6;for(const r of aoa.slice(0,300)){const v=r[j];if(v==null||v==='')continue;m=Math.max(m,Math.min(60,String(typeof v==='number'?nf2.format(v):v).length+2))}w.push(m)}}
  ws['!cols']=w.map(x=>({wch:x}));name=String(name).replace(/[\[\]:*?\/\\]/g,' ').slice(0,31);let nm=name,i=2;while(wb.SheetNames.includes(nm))nm=name.slice(0,28)+' '+i++;XLSX.utils.book_append_sheet(wb,ws,nm)}
 /* Excel có khung, tiêu đề tô màu, lọc tự động */
@@ -3200,7 +3203,7 @@ function xStyle(ws){if(!ws['!ref'])return;const R=XLSX.utils.decode_range(ws['!r
  for(let r=h;r<=R.e.r;r++){const hd=r===h,tt=!hd&&isTot(r),zb=!hd&&!tt&&(r-h)%2===0;
   for(let c=R.s.c;c<=R.e.c;c++){const ref=XLSX.utils.encode_cell({r,c});let x=ws[ref];if(!x){x=ws[ref]={t:'s',v:''}}
    const num=x.t==='n';if(num&&!x.z)x.z=Number.isInteger(x.v)?'#,##0':'#,##0.00';
-   x.s=hd?{font:{name:'Arial',bold:true,color:{rgb:'FFFFFF'},sz:10},fill:{patternType:'solid',fgColor:{rgb:XO.or}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:XOBD}
+   x.s=hd?{font:{name:'Arial',bold:true,color:{rgb:XO.dk},sz:10},fill:{patternType:'solid',fgColor:{rgb:XO.lt}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:XOBD}
     :{font:{name:'Arial',sz:10,bold:tt||undefined,color:tt?{rgb:XO.dk}:undefined},fill:tt?{patternType:'solid',fgColor:{rgb:XO.tt}}:zb?{patternType:'solid',fgColor:{rgb:XO.zb}}:undefined,alignment:{vertical:'center',horizontal:num?'right':'left'},border:XOBD}}}
  ws['!rows']=ws['!rows']||[];ws['!rows'][h]={hpt:30};
  if(R.e.r>h)ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:h,c:R.s.c},e:{r:R.e.r,c:R.e.c}})}}
@@ -3307,7 +3310,7 @@ function xovBuild(wb,ov,fname){ov=ov?{...ov}:{};
 
 /* ov: false = không tạo Tổng quan; object = tổng quan tự viết; bỏ trống = tự tìm bảng để vẽ */
 async function xWrite(wb,name,ov){let G=null;if(TRX){name=String(name)}
- try{if(ov!==false)G=xovBuild(wb,ov,name)}catch(e){console.error(e);G=null}
+ try{if(ov!==false)G=xEn(()=>xovBuild(wb,ov,name))}catch(e){console.error(e);G=null}
  try{for(const n of wb.SheetNames)if(!wb.Sheets[n]['!ov'])xStyle(wb.Sheets[n])}catch(e){console.error(e)}
  const L=await xLib();if(!G||!G.list.length||!L.CFB){L.writeFile(wb,name);return}
  try{const d=L.write(wb,{type:'array',bookType:'xlsx'});const out=xcInject(L,new Uint8Array(d),[G]);const bl=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}catch(e){console.error(e);L.writeFile(wb,name)}}
