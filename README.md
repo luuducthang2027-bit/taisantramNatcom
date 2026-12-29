@@ -2,10 +2,10 @@
 
 Tool so sánh tài sản trạm giữa các kỳ chốt, báo cáo kho xuất ra trạm, theo ngày, theo quyết định (DC), kế hoạch, nhân viên, mã chưa gán.
 
-Trang đã gắn sẵn link Apps Script mặc định (theo yêu cầu chủ repo). Muốn dùng link khác: **Nạp dữ liệu → Cài đặt** → dán link /exec → **Lưu cài đặt**.
-Mật khẩu admin không lưu trong repo này (kiểm tra trên Apps Script).
+Vào tool bằng tài khoản AssetHome được cấp quyền Tài sản trạm. Chỉ admin AssetHome sửa được dữ liệu; máy chủ Apps Script tự kiểm tra quyền từng lệnh.
+Không đưa dữ liệu, kế hoạch, mật khẩu lên repo này: dữ liệu chỉ nằm trên Google Sheet.
 
-- `app.js`: cùng mã tool, được trang Apps Script nạp trực tiếp, nên cập nhật ở đây là Apps Script dùng ngay bản mới.
+- `app.js`: bản sao phần mã của `index.html`.
 - Giao diện: Tiếng Việt / English / Kreyòl ayisyen (nút VI · EN · HT ở đầu trang).
 
-- `cu/`: giao diện trước 24/12/2026, giữ lại để so sánh hoặc trả về.
+- `cu/`, `mau/`: chuyển về trang chính (giao diện cũ xem trong lịch sử commit).
