@@ -3658,5 +3658,6 @@ async function init(){try{pvInit()}catch(e){}try{setZoom(+localStorage.getItem('
  ST.ready&&ST.ready.then(async()=>{if(LOCKED)return;if(S.admin&&ADMT.has(muon)&&S.tab==='dash')S.tab=muon;menu();svUpd();if(await ST.stale()){if(S.tab==='imp'&&IMP.items.length){toast('Có dữ liệu mới, bấm Đồng bộ ngay để cập nhật',5000);return}await reloadAll();toast('Đã cập nhật số liệu mới')}else if(!D.idx.snaps.length&&ST.online)await reloadAll();else if(S.admin)await show(S.tab)})}
 init();
 </script>
+<script src="/assethome/dl-glow.js" defer></script>
 <script src="/assethome/sso.js" data-app="tram"></script>
 </body></html>
