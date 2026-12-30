@@ -262,6 +262,10 @@ header{position:static;padding:10px 12px}header h1{font-size:18px}header .pv{dis
    Giao diện viết bằng tiếng Việt; khi chọn EN/HT, các cụm từ dưới đây được thay trên màn hình và trong file Excel.
    Cụm dài được ưu tiên trước cụm ngắn. */
 const I18N=[
+["PDF là bản scan (ảnh), không có chữ để đọc", "This PDF is a scan (image) with no readable text", "PDF sa a se yon eskanè (imaj), pa gen tèks pou li"],
+["Không tải được bộ đọc PDF, kiểm tra mạng", "Could not load the PDF reader, check the connection", "Pa ka chaje lektè PDF la, verifye koneksyon an"],
+["cột mã trạm:", "site-code column:", "kolòn kòd sit:"],
+["Nhận file Excel, CSV, PDF. Tool tự tìm cột có mã trạm, không cần theo mẫu; có cột Chi nhánh, Lý do, Ngày thì đọc luôn.", "Accepts Excel, CSV and PDF files. The site-code column is found automatically, no template needed; Branch, Reason and Date columns are read when present.", "Aksepte fichye Excel, CSV ak PDF. Zouti a jwenn kolòn kòd sit la poukont li, pa bezwen modèl; li li kolòn Branch, Rezon ak Dat si yo genyen."],
 ["trạm không ra vào được · tính là đã kiểm kê, giảm trừ khối lượng còn lại của chi nhánh", "inaccessible sites · counted as inventoried, deducted from the branch's remaining workload", "sit moun pa ka antre · konte kòm envantorye, retire nan travay ki rete pou branch lan"],
 ["Tải file mẫu", "Download template", "Telechaje modèl"],
 ["File Excel/CSV có cột", "Excel/CSV file with column", "Fichye Excel/CSV ak kolòn"],
@@ -2410,14 +2414,55 @@ async function kkBkGet(force){if(KKX.bkk!==undefined&&KKX.bkk!==null&&!force)ret
 const kkBkFiles=v=>!v?[]:v.files||(v.rows&&v.rows.length?[{n:v.file||'',t:v.t,rows:v.rows,bad:[]}]:[]);
 /* gộp các file: trạm trùng lấy theo file nạp sau, ô trống giữ thông tin của file trước */
 function kkBkPack(files){const m=new Map();for(const f of[...files].sort((a,b)=>a.t-b.t))for(const r of f.rows){const o=m.get(r.s);m.set(r.s,o?{s:r.s,b:r.b||o.b,note:r.note||o.note,d:r.d||o.d}:r)}return{t:Date.now(),file:files.map(f=>f.n).join(', '),rows:[...m.values()],files}}
-async function kkBkParse(f){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const out=new Map();let bad=[];
+/* đọc PDF có chữ: gom chữ theo dòng và cột thành bảng như Excel (bản scan không có chữ thì báo lỗi) */
+let PDFJ=null;const pdfLib=()=>PDFJ||(PDFJ=(async()=>{const B='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+ if(!window.pdfjsLib)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=B+'pdf.min.js';s.crossOrigin='anonymous';s.integrity='sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e';s.onload=ok;s.onerror=()=>no(Error('Không tải được bộ đọc PDF, kiểm tra mạng'));document.head.appendChild(s)});
+ const w=await fetch(B+'pdf.worker.min.js',{integrity:'sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2'});pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([await w.text()],{type:'text/javascript'}));return pdfjsLib})().catch(e=>{PDFJ=null;throw e}));
+async function kkPdfRows(buf,isCode){const L=await pdfLib(),doc=await L.getDocument({data:buf,isEvalSupported:false}).promise,PG=[];let chars=0;
+ for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent(),its=[];
+  for(const t of tc.items){if(!t.str||!t.str.trim())continue;const m=L.Util.transform(vp.transform,t.transform),h=Math.hypot(m[2],m[3])||t.height||8;chars+=t.str.trim().length;its.push({x:m[4],y:m[5],w:t.width,h,s:t.str})}
+  its.sort((a,b)=>a.y-b.y||a.x-b.x);const lines=[];for(const t of its){const l=lines[lines.length-1];if(l&&Math.abs(l.y-t.y)<=.45*Math.min(l.h,t.h))l.t.push(t);else lines.push({y:t.y,h:t.h,t:[t]})}
+  for(const l of lines){l.t.sort((a,b)=>a.x-b.x);l.c=[];for(const t of l.t){const c=l.c[l.c.length-1],g=c?t.x-c.x1:0;if(c&&g<.6*t.h){c.s+=(g>.12*t.h?' ':'')+t.s;c.x1=Math.max(c.x1,t.x+t.w)}else l.c.push({x0:t.x,x1:t.x+t.w,s:t.s})}for(const c of l.c)c.s=c.s.replace(/\s+/g,' ').trim().normalize('NFC');l.code=l.c.some(c=>isCode(c.s))}
+  PG.push(lines)}
+ if(chars<5)throw Error('PDF là bản scan (ảnh), không có chữ để đọc');
+ /* cột: hợp các khoảng ngang của những dòng có mã trạm */
+ const iv=[];for(const ls of PG)for(const l of ls)if(l.code)for(const c of l.c)iv.push([c.x0,c.x1]);if(!iv.length)return PG.flat().map(l=>l.c.map(c=>c.s));
+ iv.sort((a,b)=>a[0]-b[0]);const bd=[];for(const[a,b]of iv){const z=bd[bd.length-1];if(z&&a<z[1]-1)z[1]=Math.max(z[1],b);else bd.push([a,b])}
+ const col=c=>{let k=0,best=-1e9;bd.forEach((z,i)=>{const v=Math.min(c.x1,z[1])-Math.max(c.x0,z[0]);if(v>best){best=v;k=i}});return k};
+ const put=(r,c,before)=>{const k=col(c);r[k]=before?c.s+(r[k]?' '+r[k]:''):(r[k]?r[k]+' ':'')+c.s},out=[],nw=()=>bd.map(()=>'');
+ for(const ls of PG){const ci=ls.map((l,i)=>l.code?i:-1).filter(i=>i>=0);if(!ci.length)continue;
+  /* tiêu đề: các dòng ngay trên dòng mã trạm đầu tiên, từ dòng có chữ tiêu đề cột */
+  let hs=-1;for(let i=Math.max(0,ci[0]-6);i<ci[0];i++)if(ls[i].c.length>1&&ls[i].c.some(c=>KKRE.some(re=>re.test(lc(c.s))))){hs=i;break}
+  let he=hs;if(hs>=0){while(he+1<ci[0]&&ls[he+1].y-ls[he].y<1.7*ls[he].h&&ls[he+1].c.length>1)he++;const H=nw();for(let i=hs;i<=he;i++)for(const c of ls[i].c)put(H,c);out.push(H)}
+  const rows=new Map(ci.map(i=>{const r=nw();for(const c of ls[i].c)put(r,c);return[i,r]}));
+  /* dòng chữ xuống hàng trong ô: ghép vào dòng mã trạm gần nhất */
+  const up=[];ls.forEach((l,i)=>{if(l.code||i<=he||(hs<0&&i<ci[0]&&ci[0]-i>2))return;let b=-1,d=1e9;for(const k of ci){const v=Math.abs(ls[k].y-l.y);if(v<d){d=v;b=k}}
+   if(d>3.2*l.h||l.c.some(c=>{const k=col(c);return c.x1<bd[k][0]||c.x0>bd[k][1]||c.x1-c.x0>1.3*(bd[k][1]-bd[k][0])+30}))return;if(i<b)up.push([l,b]);else for(const c of l.c)put(rows.get(b),c)});
+  for(const[l,b]of up.reverse())for(const c of l.c)put(rows.get(b),c,true);
+  for(const i of ci)out.push(rows.get(i))}
+ return out}
+/* tiêu đề cột: mã trạm, chi nhánh, lý do, ngày */
+const KKRE=[/m[ãa] tr[ạa]m|^tr[ạa]m$|site|station|\btram\b|k[òo]d sit/,/chi nh[áa]nh|branch|^cn$/,/l[ýy] do|ghi ch[úu]|note|reason|rezon|remark|comment|nguy[êe]n nh[âa]n|m[ôo] t[ảa]/,/ng[àa]y|date|^dat\b/];
+async function kkBkParse(f){const out=new Map();let bad=[];const cols=[],gset=new Set();if(D.gk)for(const r of D.gk.rows){const g=gkSite(r);if(g)gset.add(g.s)}
+ /* 1 = mã trạm có trong danh sách, .3 = trông giống mã trạm nhưng chưa có, 0 = không phải */
+ const site=v=>{const z=res(v);if(!z)return null;const s=z.s.replace(/\*$/,'');return z.k==='ok'||gset.has(s)?{s,b:z.b||''}:null};
+ const score=v=>{v=String(v??'').trim();if(v.length<4||v.length>300||!/[a-z]/i.test(v)||!/\d/.test(v))return 0;const p=v.split(/[,;\n]+/)[0].trim();return site(v)||site(p)?(p.length<=24?1:.5):/^\d?[A-Z]{2,4}[-_ ]?\d{3,4}[A-Z]?$/i.test(p)?.3:0};
   const dt=v=>{if(typeof v==='number'&&v>20000){const d=new Date(Math.round((v-25569)*864e5));return d.toISOString().slice(0,10)}const m=/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](20\d{2})/.exec(String(v||''));if(m)return m[3]+'-'+p2(+m[2])+'-'+p2(+m[1]);const m2=/(20\d{2})-(\d{2})-(\d{2})/.exec(String(v||''));return m2?m2[0]:''};
-  for(const sn of wb.SheetNames){const rs=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''});if(!rs.length)continue;
-   let hi=-1,is=-1,ib=-1,inote=-1,id=-1;for(let i=0;i<Math.min(15,rs.length);i++){const H=rs[i].map(v=>lc(v));const j=H.findIndex(h=>/m[ãa] tr[ạa]m|^tr[ạa]m$|site|station|tram/.test(h));if(j>=0){hi=i;is=j;ib=H.findIndex(h=>/chi nh[áa]nh|branch|^cn$/.test(h));inote=H.findIndex(h=>/l[ýy] do|ghi ch[úu]|note|reason|nguy[êe]n nh[âa]n|m[ôo] t[ảa]/.test(h));id=H.findIndex(h=>/ng[àa]y|date/.test(h));break}}
-   const body=hi>=0?rs.slice(hi+1):rs;if(hi<0)is=0;
-   for(const r of body){const raw=String(r[is]??'').trim();if(!raw)continue;const z=res(raw);const site0=z?z.s.replace(/\*$/,''):'';const inG=D.gk&&D.gk.rows.some(r=>{const g=gkSite(r);return g&&g.s===site0});if(!z||(z.k!=='ok'&&!inG)){bad.push(raw);continue}const site=site0;
-    out.set(site,{s:site,b:(ib>=0&&String(r[ib]||'').trim()&&BRS.includes(NB(String(r[ib]))))?NB(String(r[ib])):(z.b||''),note:inote>=0?String(r[inote]||'').trim():'',d:id>=0?dt(r[id]):''})}}
-  return{n:f.name,rows:[...out.values()],bad:[...new Set(bad)]}}
+ const parse=(rs,sn)=>{const n=Math.max(0,...rs.map(r=>r.length)),pt=Array(n).fill(0),first=Array(n).fill(-1);rs.forEach((r,i)=>r.forEach((v,j)=>{const p=score(v);if(p){pt[j]+=p;if(first[j]<0)first[j]=i}}));
+  if(!pt.some(v=>v>0))return;
+  /* cột mã trạm = cột có nhiều ô đúng mã trạm nhất; bằng nhau thì ưu tiên cột có tiêu đề */
+  const hd=(j,to)=>{for(let i=to-1;i>=Math.max(0,to-15);i--)if(KKRE[0].test(lc(rs[i][j])))return true;return false};
+  let is=0,bs=-1;pt.forEach((p,j)=>{const v=p?p+(hd(j,first[j])?.5:0):0;if(v>bs){bs=v;is=j}});
+  const f0=first[is];let hi=-1,most=0;for(let i=f0-1;i>=Math.max(0,f0-15);i--){const c=rs[i].filter(v=>{const t=lc(v);return t&&t.length<60&&KKRE.some(re=>re.test(t))}).length;if(c>most){most=c;hi=i}}
+  const H=hi>=0?rs[hi].map(lc):[],at=k=>H.findIndex((h,j)=>j!==is&&h.length<60&&KKRE[k].test(h)),ib=at(1),inote=at(2),id=at(3);
+  cols.push((hi>=0&&String(rs[hi][is]??'').trim())||'#'+(is+1));
+  for(const r of rs.slice(hi>=0?hi+1:f0)){const raw=String(r[is]??'').trim();if(!raw)continue;const one=site(raw),ps=one?[raw]:raw.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
+   for(const p of ps){const z=site(p);if(!z){if(/\d/.test(p)&&/[a-z]/i.test(p))bad.push(p.slice(0,40));continue}const b0=ib>=0?NB(String(r[ib]??'')):'';
+    out.set(z.s,{s:z.s,b:BRS.includes(b0)?b0:z.b,note:inote>=0?String(r[inote]??'').trim():'',d:id>=0?dt(r[id]):''})}}};
+ const buf=await f.arrayBuffer();
+ if(/\.pdf$/i.test(f.name)||f.type==='application/pdf')parse(await kkPdfRows(buf,v=>score(v)>0));
+ else{const wb=XLSX.read(buf,{type:'array'});for(const sn of wb.SheetNames)parse(XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''}),sn)}
+ return{n:f.name,rows:[...out.values()],bad:[...new Set(bad)],col:[...new Set(cols)].join(', ')}}
 /* lấy bản mới nhất trên Google Sheet, sửa danh sách file rồi lưu; trả về false nếu chưa gửi được lên Google Sheet */
 async function kkBkSave(fn){for(let i=0;;i++){await ST.refresh();if(!S.admin)throw Error('Cần đăng nhập admin để lưu');
   /* không đọc được bản đang lưu thì dừng, không ghi đè làm mất danh sách cũ */
@@ -2425,7 +2470,7 @@ async function kkBkSave(fn){for(let i=0;;i++){await ST.refresh();if(!S.admin)thr
   const v=kkBkPack(fn(kkBkFiles(cur))),c=ST.conflict||0;await ST.set('kkbkk',v);if((ST.conflict||0)>c&&i<2)continue;
   if((ST.conflict||0)>c)throw Error('Có người khác vừa sửa danh sách, hãy thử lại');KKX.bkk=v;KKX.base=null;
   const l=await IDB.get('kkbkk');return ST.mode==='local'||!(l&&l.d)}}
-function kkBkImp(){if(!S.admin)return;const fi=document.createElement('input');fi.type='file';fi.multiple=true;fi.accept='.xlsx,.xlsm,.xls,.csv';fi.onchange=()=>kkBkAdd([...fi.files]);fi.click()}
+function kkBkImp(){if(!S.admin)return;const fi=document.createElement('input');fi.type='file';fi.multiple=true;fi.accept='.xlsx,.xlsm,.xls,.csv,.pdf';fi.onchange=()=>kkBkAdd([...fi.files]);fi.click()}
 async function kkBkAdd(fs){if(!S.admin||!fs.length)return;ld('Đang đọc danh sách bất khả kháng…');const rep=[],add=[];
  for(const f of fs){try{const r=await kkBkParse(f);rep.push(r);if(r.rows.length)add.push(r)}catch(e){rep.push({n:f.name,rows:[],bad:[],err:String(e.message||e)})}}
  let ok=true;if(add.length){ld('Đang lưu…');try{ok=await kkBkSave(L=>{let t=Date.now();const nm=new Set(add.map(x=>x.n));return L.filter(x=>!nm.has(x.n)).concat(add.map(x=>({n:x.n,t:t++,rows:x.rows,bad:x.bad})))})}catch(e){ld('');toast(trS('Lỗi khi lưu')+': '+trS(String(e.message||e)),6000);return}}
@@ -2433,7 +2478,7 @@ async function kkBkAdd(fs){if(!S.admin||!fs.length)return;ld('Đang đọc danh 
 async function kkBkDel(t){ld('Đang lưu…');try{await kkBkSave(L=>t==null?[]:L.filter(x=>x.t!==t));ld('');KKX.bkRep=null;kkRender()}catch(e){ld('');toast(trS('Lỗi khi lưu')+': '+trS(String(e.message||e)),6000)}}
 const kkBkBad=b=>b&&b.length?` · <span class="dn">${b.length} <span>mã không nhận ra</span></span>: <span class="nt">${esc(b.slice(0,10).join(', '))}${b.length>10?'…':''}</span>`:'';
 function kkBkBox(BK){if(!S.admin)return'';const L=kkBkFiles(BK),R=KKX.bkRep;
- return(R?`<div class="al ${R.ok&&R.rep.every(r=>r.rows.length&&!r.bad.length)?'ok':'warn'}"><b class="t">Kết quả nạp file</b>${R.rep.map(r=>`<div><b class="nt">${esc(r.n)}</b>: ${r.err?`<span>Lỗi đọc file</span> <span class="nt">(${esc(r.err)})</span>`:r.rows.length?`<span>Đạt</span> · ${r.rows.length} <span>trạm</span>`:'<span>Không đọc được mã trạm nào trong file</span>'}${kkBkBad(r.bad)}</div>`).join('')}${R.ok?'':'<div>Đã lưu trên máy, chờ gửi lên Google Sheet</div>'}</div>`:'')
+ return(R?`<div class="al ${R.ok&&R.rep.every(r=>r.rows.length&&!r.bad.length)?'ok':'warn'}"><b class="t">Kết quả nạp file</b>${R.rep.map(r=>`<div><b class="nt">${esc(r.n)}</b>: ${r.err?`<span>Lỗi đọc file</span> <span>${esc(r.err)}</span>`:r.rows.length?`<span>Đạt</span> · ${r.rows.length} <span>trạm</span> · <span>cột mã trạm:</span> <span class="nt">${esc(r.col)}</span>`:'<span>Không đọc được mã trạm nào trong file</span>'}${kkBkBad(r.bad)}</div>`).join('')}${R.ok?'':'<div>Đã lưu trên máy, chờ gửi lên Google Sheet</div>'}</div>`:'')
  +(L.length?`<div class="tw" style="margin-bottom:10px"><table id="kbF"><thead><tr><th class="l">File đã nạp</th><th>Số trạm</th><th class="l">Nạp lúc</th><th class="l">Mã không nhận ra</th><th></th></tr></thead><tbody>${[...L].sort((a,b)=>b.t-a.t).map(f=>`<tr><td class="l"><b class="nt">${esc(f.n||'–')}</b></td><td>${f.rows.length}</td><td class="l">${new Date(f.t).toLocaleString('vi-VN')}</td><td class="l"><span class="nt">${esc((f.bad||[]).slice(0,10).join(', '))}${(f.bad||[]).length>10?'… ('+f.bad.length+')':''}</span></td><td><button class="btn s" type="button" data-kbd="${f.t}">Xoá file</button></td></tr>`).join('')}</tbody></table></div>`:'')}
 /* ---- dữ liệu gốc: trạm, dòng, đơn giá (tính 1 lần) ---- */
 function kkBase(K){const BK=KKX.bkk;const key=K.t+'|'+S.B+'|'+(D.gk?D.gk.upd:0)+'|'+S.lang+'|'+(BK?BK.t:0);if(KKX.base&&KKX.bk===key)return KKX.base;
@@ -2566,7 +2611,7 @@ function kkRender(){const K=KKX.K,base=kkBase(K),A=kkAgg(base,KKX.F);KKX.A=A;con
   $('#kkS').onchange=e=>{F.st=e.target.value;kkRender()}}
  else if(KKX.sub==='bkk'){const L=A.st.filter(s=>s.bkk),BK=KKX.bkk;const bb=BRS.map(b=>A.B[b]).filter(o=>o.bk);
   box.innerHTML=`<div class="card"><h3>Trạm bất khả kháng <small>${L.length} trạm không ra vào được · tính là đã kiểm kê, giảm trừ khối lượng còn lại của chi nhánh</small>${S.admin?`<span class="r"><button class="btn s p" type="button" id="kbI">Thêm file bất khả kháng</button> ${BK&&BK.rows.length?'<button class="btn s" type="button" id="kbT">Tải file mẫu</button> <button class="btn s" type="button" id="kbD">Xoá tất cả</button>':'<button class="btn s" type="button" id="kbT">Tải file mẫu</button>'}</span>`:''}</h3>
-  ${S.admin?'<p class="mu" style="margin:0 0 8px">File Excel/CSV có cột <b>Mã trạm</b> (bắt buộc), <b>Chi nhánh</b>, <b>Lý do</b>, <b>Ngày</b> (không bắt buộc).</p><p class="mu" style="margin:0 0 8px">Chọn được nhiều file cùng lúc. File mới được cộng thêm vào danh sách đã lưu; file trùng tên sẽ thay bản cũ của chính file đó.</p>'+kkBkBox(BK):''}
+  ${S.admin?'<p class="mu" style="margin:0 0 8px">Nhận file Excel, CSV, PDF. Tool tự tìm cột có mã trạm, không cần theo mẫu; có cột Chi nhánh, Lý do, Ngày thì đọc luôn.</p><p class="mu" style="margin:0 0 8px">Chọn được nhiều file cùng lúc. File mới được cộng thêm vào danh sách đã lưu; file trùng tên sẽ thay bản cũ của chính file đó.</p>'+kkBkBox(BK):''}
   ${bb.length?`<div class="k">${bb.map(o=>kpi(o.b,o.bk,(S.lang==='en'?`inventoried ${o.done}/${o.tot} (incl. ${o.bk} force majeure)`:S.lang==='ht'?`envantorye ${o.done}/${o.tot} (ladan l ${o.bk} fòs majè)`:`đã kiểm kê ${o.done}/${o.tot} (gồm ${o.bk} bất khả kháng)`))).join('')}</div>`:''}
   ${L.length?tbl('kkbk',[{h:'Trạm',k:'site',l:1,f:x=>`<b>${esc(x.site)}</b>${x.inGK?'':' <span class="tag acc">Ngoài giao khoán</span>'}`},{h:'Chi nhánh',k:'b',l:1},{h:'Lý do / ghi chú',l:1,v:x=>x.bkk.note,f:x=>esc(x.bkk.note)},{h:'Ngày ghi nhận',l:1,v:x=>x.bkk.d,f:x=>vnd(x.bkk.d)},{h:'Đã có dòng kiểm kê',k:'n',f:x=>x.n||''}],L,{click:x=>kkOpen(x)}):'<p class="mu">Chưa có trạm bất khả kháng.</p>'}</div>`;
   if(S.admin){$('#kbI').onclick=kkBkImp;$('#kbT').onclick=()=>{const wb=XLSX.utils.book_new();addSheet(wb,'BatKhaKhang',[['Mã trạm','Chi nhánh','Lý do','Ngày'],['NOR0123','NOR','Đường bị chặn, không vào được trạm',vnd(ymd(new Date()))]],[14,12,46,12]);xWrite(wb,'Mau_tram_bat_kha_khang.xlsx',false)};const d=$('#kbD');if(d)d.onclick=()=>{if(confirm(trS('Xoá toàn bộ danh sách trạm bất khả kháng?')))kkBkDel(null)};$$('[data-kbd]').forEach(x=>x.onclick=()=>{if(confirm(trS('Xoá file này khỏi danh sách bất khả kháng?')))kkBkDel(+x.dataset.kbd)})}}
