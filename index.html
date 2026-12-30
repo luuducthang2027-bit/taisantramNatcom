@@ -262,6 +262,35 @@ header{position:static;padding:10px 12px}header h1{font-size:18px}header .pv{dis
    Giao diện viết bằng tiếng Việt; khi chọn EN/HT, các cụm từ dưới đây được thay trên màn hình và trong file Excel.
    Cụm dài được ưu tiên trước cụm ngắn. */
 const I18N=[
+["trạm không ra vào được · tính là đã kiểm kê, giảm trừ khối lượng còn lại của chi nhánh", "inaccessible sites · counted as inventoried, deducted from the branch's remaining workload", "sit moun pa ka antre · konte kòm envantorye, retire nan travay ki rete pou branch lan"],
+["Tải file mẫu", "Download template", "Telechaje modèl"],
+["File Excel/CSV có cột", "Excel/CSV file with column", "Fichye Excel/CSV ak kolòn"],
+["(bắt buộc),", "(required),", "(obligatwa),"],
+["(không bắt buộc).", "(optional).", "(opsyonèl)."],
+["Lý do", "Reason", "Rezon"],
+["Lý do / ghi chú", "Reason / note", "Rezon / nòt"],
+["Ngày ghi nhận", "Recorded on", "Dat anrejistre"],
+["Đã có dòng kiểm kê", "Inventory lines", "Liy envantè"],
+["Chưa có trạm bất khả kháng.", "No force-majeure sites yet.", "Poko gen sit fòs majè."],
+["Mất kết nối Google Sheet, chưa lưu. Hãy thử lại", "Google Sheet connection lost, not saved. Please try again", "Koneksyon ak Google Sheet koupe, pa anrejistre. Eseye ankò"],
+["Thêm file bất khả kháng", "Add force-majeure files", "Ajoute fichye fòs majè"],
+["Xoá tất cả", "Delete all", "Efase tout"],
+["Xoá file", "Delete file", "Efase fichye"],
+["Kết quả nạp file", "Import result", "Rezilta enpòtasyon"],
+["File đã nạp", "Imported file", "Fichye enpòte"],
+["Nạp lúc", "Imported at", "Enpòte lè"],
+["Mã không nhận ra", "Unrecognized codes", "Kòd nou pa rekonèt"],
+["Lỗi đọc file", "File read error", "Erè lekti fichye"],
+["Lỗi khi lưu", "Save error", "Erè pandan anrejistreman"],
+["Không đọc được mã trạm nào trong file", "No site code could be read from the file", "Pa gen okenn kòd sit ki li nan fichye a"],
+["Đã lưu danh sách bất khả kháng", "Force-majeure list saved", "Lis fòs majè a anrejistre"],
+["Đã lưu trên máy, chờ gửi lên Google Sheet", "Saved on this device, waiting to sync to Google Sheet", "Anrejistre sou aparèy sa a, ap tann voye sou Google Sheet"],
+["Có người khác vừa sửa danh sách, hãy thử lại", "Someone else just changed the list, please try again", "Yon lòt moun fèk chanje lis la, eseye ankò"],
+["Cần đăng nhập admin để lưu", "Admin sign-in required to save", "Ou dwe konekte kòm admin pou anrejistre"],
+["Xoá toàn bộ danh sách trạm bất khả kháng?", "Delete the whole force-majeure site list?", "Efase tout lis sit fòs majè yo?"],
+["Xoá file này khỏi danh sách bất khả kháng?", "Remove this file from the force-majeure list?", "Retire fichye sa a nan lis fòs majè a?"],
+["Chọn được nhiều file cùng lúc. File mới được cộng thêm vào danh sách đã lưu; file trùng tên sẽ thay bản cũ của chính file đó.", "You can select several files at once. New files are added to the saved list; a file with the same name replaces only its own earlier version.", "Ou ka chwazi plizyè fichye ansanm. Nouvo fichye yo ajoute sou lis ki anrejistre a; yon fichye ki gen menm non ranplase sèlman ansyen vèsyon pa l."],
+["Đang đọc danh sách bất khả kháng…", "Reading force-majeure list…", "Ap li lis fòs majè a…"],
 ["Nhóm hàng", "Item group", "Gwoup atik"],
 ["Tên hàng hoá", "Item name", "Non atik"],
 ["CN đã nhận", "Branch received", "Branch resevwa"],
@@ -2375,18 +2404,37 @@ const kkG=()=>({ok:0,thieu:0,thua:0,chua:0});
 const KKST={ok:['Đạt','ok'],thieu:['Thiếu','err'],thua:['Thừa','warn'],chua:['Chưa kiểm','info']};
 const dn1f=v=>nf1.format(v);
 /* ---- trạm bất khả kháng: admin nạp, lưu chung ---- */
-async function kkBkGet(force){if(KKX.bkk!==undefined&&KKX.bkk!==null&&!force)return KKX.bkk;try{KKX.bkk=await ST.get('kkbkk')||null}catch(e){KKX.bkk=null}if(KKX.bkk&&!KKX.bkk.rows)KKX.bkk=null;return KKX.bkk}
-function kkBkImp(){if(!S.admin)return;const fi=document.createElement('input');fi.type='file';fi.accept='.xlsx,.xlsm,.xls,.csv';fi.onchange=async()=>{const f=fi.files[0];if(!f)return;ld('Đang đọc danh sách bất khả kháng…');
- try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const out=new Map();let bad=[];
+async function kkBkGet(force){if(KKX.bkk!==undefined&&KKX.bkk!==null&&!force)return KKX.bkk;const g=async()=>{try{const v=await ST.get('kkbkk');return v&&v.rows?v:null}catch(e){return null}};
+ let v=await g();if(!v&&!ST.checked&&ST.ready){await ST.ready;v=await g()}return KKX.bkk=v}
+/* danh sách file đã nạp; bản lưu kiểu cũ (một file) coi là một mục */
+const kkBkFiles=v=>!v?[]:v.files||(v.rows&&v.rows.length?[{n:v.file||'',t:v.t,rows:v.rows,bad:[]}]:[]);
+/* gộp các file: trạm trùng lấy theo file nạp sau, ô trống giữ thông tin của file trước */
+function kkBkPack(files){const m=new Map();for(const f of[...files].sort((a,b)=>a.t-b.t))for(const r of f.rows){const o=m.get(r.s);m.set(r.s,o?{s:r.s,b:r.b||o.b,note:r.note||o.note,d:r.d||o.d}:r)}return{t:Date.now(),file:files.map(f=>f.n).join(', '),rows:[...m.values()],files}}
+async function kkBkParse(f){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const out=new Map();let bad=[];
   const dt=v=>{if(typeof v==='number'&&v>20000){const d=new Date(Math.round((v-25569)*864e5));return d.toISOString().slice(0,10)}const m=/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](20\d{2})/.exec(String(v||''));if(m)return m[3]+'-'+p2(+m[2])+'-'+p2(+m[1]);const m2=/(20\d{2})-(\d{2})-(\d{2})/.exec(String(v||''));return m2?m2[0]:''};
   for(const sn of wb.SheetNames){const rs=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''});if(!rs.length)continue;
    let hi=-1,is=-1,ib=-1,inote=-1,id=-1;for(let i=0;i<Math.min(15,rs.length);i++){const H=rs[i].map(v=>lc(v));const j=H.findIndex(h=>/m[ãa] tr[ạa]m|^tr[ạa]m$|site|station|tram/.test(h));if(j>=0){hi=i;is=j;ib=H.findIndex(h=>/chi nh[áa]nh|branch|^cn$/.test(h));inote=H.findIndex(h=>/l[ýy] do|ghi ch[úu]|note|reason|nguy[êe]n nh[âa]n|m[ôo] t[ảa]/.test(h));id=H.findIndex(h=>/ng[àa]y|date/.test(h));break}}
    const body=hi>=0?rs.slice(hi+1):rs;if(hi<0)is=0;
    for(const r of body){const raw=String(r[is]??'').trim();if(!raw)continue;const z=res(raw);const site0=z?z.s.replace(/\*$/,''):'';const inG=D.gk&&D.gk.rows.some(r=>{const g=gkSite(r);return g&&g.s===site0});if(!z||(z.k!=='ok'&&!inG)){bad.push(raw);continue}const site=site0;
     out.set(site,{s:site,b:(ib>=0&&String(r[ib]||'').trim()&&BRS.includes(NB(String(r[ib]))))?NB(String(r[ib])):(z.b||''),note:inote>=0?String(r[inote]||'').trim():'',d:id>=0?dt(r[id]):''})}}
-  ld('');if(!out.size){toast('Không đọc được mã trạm nào trong file'+(bad.length?' ('+bad.length+' mã không nhận ra)':''));return}
-  if(!confirm(`Đọc được ${out.size} trạm bất khả kháng${bad.length?`, ${bad.length} mã không nhận ra (${bad.slice(0,5).join(', ')}${bad.length>5?'…':''})`:''}.\nThay toàn bộ danh sách cũ và tính các trạm này là đã kiểm kê?`))return;
-  const v={t:Date.now(),file:f.name,rows:[...out.values()]};await ST.set('kkbkk',v);KKX.bkk=v;KKX.base=null;toast('Đã lưu '+out.size+' trạm bất khả kháng');KKX.sub='bkk';kkRender()}catch(e){ld('');toast('Lỗi đọc file: '+(e.message||e))}};fi.click()}
+  return{n:f.name,rows:[...out.values()],bad:[...new Set(bad)]}}
+/* lấy bản mới nhất trên Google Sheet, sửa danh sách file rồi lưu; trả về false nếu chưa gửi được lên Google Sheet */
+async function kkBkSave(fn){for(let i=0;;i++){await ST.refresh();if(!S.admin)throw Error('Cần đăng nhập admin để lưu');
+  /* không đọc được bản đang lưu thì dừng, không ghi đè làm mất danh sách cũ */
+  let cur;if(ST.mode==='local')cur=await ST.get('kkbkk');else{const E='Mất kết nối Google Sheet, chưa lưu. Hãy thử lại';if(!ST.online)throw Error(E);cur=null;if(ST.remote.kkbkk){try{cur=await ST.grab('kkbkk')}catch(e){}if(!cur)throw Error(E)}}
+  const v=kkBkPack(fn(kkBkFiles(cur))),c=ST.conflict||0;await ST.set('kkbkk',v);if((ST.conflict||0)>c&&i<2)continue;
+  if((ST.conflict||0)>c)throw Error('Có người khác vừa sửa danh sách, hãy thử lại');KKX.bkk=v;KKX.base=null;
+  const l=await IDB.get('kkbkk');return ST.mode==='local'||!(l&&l.d)}}
+function kkBkImp(){if(!S.admin)return;const fi=document.createElement('input');fi.type='file';fi.multiple=true;fi.accept='.xlsx,.xlsm,.xls,.csv';fi.onchange=()=>kkBkAdd([...fi.files]);fi.click()}
+async function kkBkAdd(fs){if(!S.admin||!fs.length)return;ld('Đang đọc danh sách bất khả kháng…');const rep=[],add=[];
+ for(const f of fs){try{const r=await kkBkParse(f);rep.push(r);if(r.rows.length)add.push(r)}catch(e){rep.push({n:f.name,rows:[],bad:[],err:String(e.message||e)})}}
+ let ok=true;if(add.length){ld('Đang lưu…');try{ok=await kkBkSave(L=>{let t=Date.now();const nm=new Set(add.map(x=>x.n));return L.filter(x=>!nm.has(x.n)).concat(add.map(x=>({n:x.n,t:t++,rows:x.rows,bad:x.bad})))})}catch(e){ld('');toast(trS('Lỗi khi lưu')+': '+trS(String(e.message||e)),6000);return}}
+ ld('');KKX.bkRep={rep,ok};KKX.sub='bkk';kkRender();toast(!add.length?'Không đọc được mã trạm nào trong file':ok?'Đã lưu danh sách bất khả kháng':'Đã lưu trên máy, chờ gửi lên Google Sheet',4000)}
+async function kkBkDel(t){ld('Đang lưu…');try{await kkBkSave(L=>t==null?[]:L.filter(x=>x.t!==t));ld('');KKX.bkRep=null;kkRender()}catch(e){ld('');toast(trS('Lỗi khi lưu')+': '+trS(String(e.message||e)),6000)}}
+const kkBkBad=b=>b&&b.length?` · <span class="dn">${b.length} <span>mã không nhận ra</span></span>: <span class="nt">${esc(b.slice(0,10).join(', '))}${b.length>10?'…':''}</span>`:'';
+function kkBkBox(BK){if(!S.admin)return'';const L=kkBkFiles(BK),R=KKX.bkRep;
+ return(R?`<div class="al ${R.ok&&R.rep.every(r=>r.rows.length&&!r.bad.length)?'ok':'warn'}"><b class="t">Kết quả nạp file</b>${R.rep.map(r=>`<div><b class="nt">${esc(r.n)}</b>: ${r.err?`<span>Lỗi đọc file</span> <span class="nt">(${esc(r.err)})</span>`:r.rows.length?`<span>Đạt</span> · ${r.rows.length} <span>trạm</span>`:'<span>Không đọc được mã trạm nào trong file</span>'}${kkBkBad(r.bad)}</div>`).join('')}${R.ok?'':'<div>Đã lưu trên máy, chờ gửi lên Google Sheet</div>'}</div>`:'')
+ +(L.length?`<div class="tw" style="margin-bottom:10px"><table id="kbF"><thead><tr><th class="l">File đã nạp</th><th>Số trạm</th><th class="l">Nạp lúc</th><th class="l">Mã không nhận ra</th><th></th></tr></thead><tbody>${[...L].sort((a,b)=>b.t-a.t).map(f=>`<tr><td class="l"><b class="nt">${esc(f.n||'–')}</b></td><td>${f.rows.length}</td><td class="l">${new Date(f.t).toLocaleString('vi-VN')}</td><td class="l"><span class="nt">${esc((f.bad||[]).slice(0,10).join(', '))}${(f.bad||[]).length>10?'… ('+f.bad.length+')':''}</span></td><td><button class="btn s" type="button" data-kbd="${f.t}">Xoá file</button></td></tr>`).join('')}</tbody></table></div>`:'')}
 /* ---- dữ liệu gốc: trạm, dòng, đơn giá (tính 1 lần) ---- */
 function kkBase(K){const BK=KKX.bkk;const key=K.t+'|'+S.B+'|'+(D.gk?D.gk.upd:0)+'|'+S.lang+'|'+(BK?BK.t:0);if(KKX.base&&KKX.bk===key)return KKX.base;
  const sn=D.snaps[S.B];const PR=new Map();if(sn)for(const[raw,c,q,v]of sn.a){const o=PR.get(c)||[0,0];o[0]+=q;o[1]+=v;PR.set(c,o)}
@@ -2517,11 +2565,11 @@ function kkRender(){const K=KKX.K,base=kkBase(K),A=kkAgg(base,KKX.F);KKX.A=A;con
   ${tbl('kkt',[{h:'Trạm',k:'tram',l:1,f:x=>`<b>${esc(x.tram)}</b>${x.site!==x.tram?` <span class="mu">${esc(x.site)}</span>`:''}${x.extra?' <span class="tag acc" title="Mã chưa có trong giao khoán, giao theo sheet kiểm kê">Ngoài GK → '+esc(x.b)+'</span>':''}${x.pred?` <span class="tag info" title="${esc(x.pred.how)}">Đoán → ${esc(x.pred.to)}</span>`:''}${x.inGK?'':' <span class="tag acc">Ngoài giao khoán</span>'}`},{h:'Chi nhánh',k:'b',l:1},{h:'Tình trạng',l:1,v:x=>x.done?1:0,f:stTag},{h:'Số dòng',k:'n'},{h:'Đã kiểm',k:'chk'},{h:'TB thiếu',v:x=>x.T.thieu,f:x=>x.T.thieu?`<span class="red">${x.T.thieu}</span>`:''},{h:'TB thừa',v:x=>x.T.thua,f:x=>x.T.thua||''},{h:'VT thiếu',v:x=>x.V.thieu,f:x=>x.V.thieu?`<span class="red">${x.V.thieu}</span>`:''},{h:'VT thừa',v:x=>x.V.thua,f:x=>x.V.thua||''},...(A.hasPrice?[{h:'Giá trị thiếu',k:'vt',f:x=>x.vt?`<span class="red">${C(x.vt)}</span>`:''}]:[]),{h:'Người kiểm kê',l:1,v:x=>x.ppl.join(', '),f:x=>esc(x.ppl.join(', '))},{h:'Kết thúc',l:1,k:'last',f:x=>x.last?vnd(x.last.slice(0,10))+' '+x.last.slice(11):''}],L,{click:x=>kkOpen(x),sk:A.hasPrice?9:5})}</div>`;
   $('#kkS').onchange=e=>{F.st=e.target.value;kkRender()}}
  else if(KKX.sub==='bkk'){const L=A.st.filter(s=>s.bkk),BK=KKX.bkk;const bb=BRS.map(b=>A.B[b]).filter(o=>o.bk);
-  box.innerHTML=`<div class="card"><h3>Trạm bất khả kháng <small>${L.length} trạm không ra vào được · tính là đã kiểm kê, giảm trừ khối lượng còn lại của chi nhánh${BK?` · file ${esc(BK.file||'')} nạp ${new Date(BK.t).toLocaleString('vi-VN')}`:''}</small>${S.admin?`<span class="r"><button class="btn s p" type="button" id="kbI">Nạp danh sách bất khả kháng</button> ${BK&&BK.rows.length?'<button class="btn s" type="button" id="kbT">Tải file mẫu</button> <button class="btn s" type="button" id="kbD">Xoá danh sách</button>':'<button class="btn s" type="button" id="kbT">Tải file mẫu</button>'}</span>`:''}</h3>
-  ${S.admin?'<p class="mu" style="margin:0 0 8px">File Excel/CSV có cột <b>Mã trạm</b> (bắt buộc), <b>Chi nhánh</b>, <b>Lý do</b>, <b>Ngày</b> (không bắt buộc). Nạp file mới sẽ thay toàn bộ danh sách cũ.</p>':''}
-  ${bb.length?`<div class="k">${bb.map(o=>kpi(o.b,o.bk,'đã kiểm kê '+o.done+'/'+o.tot+' (gồm '+o.bk+' bất khả kháng)')).join('')}</div>`:''}
+  box.innerHTML=`<div class="card"><h3>Trạm bất khả kháng <small>${L.length} trạm không ra vào được · tính là đã kiểm kê, giảm trừ khối lượng còn lại của chi nhánh</small>${S.admin?`<span class="r"><button class="btn s p" type="button" id="kbI">Thêm file bất khả kháng</button> ${BK&&BK.rows.length?'<button class="btn s" type="button" id="kbT">Tải file mẫu</button> <button class="btn s" type="button" id="kbD">Xoá tất cả</button>':'<button class="btn s" type="button" id="kbT">Tải file mẫu</button>'}</span>`:''}</h3>
+  ${S.admin?'<p class="mu" style="margin:0 0 8px">File Excel/CSV có cột <b>Mã trạm</b> (bắt buộc), <b>Chi nhánh</b>, <b>Lý do</b>, <b>Ngày</b> (không bắt buộc).</p><p class="mu" style="margin:0 0 8px">Chọn được nhiều file cùng lúc. File mới được cộng thêm vào danh sách đã lưu; file trùng tên sẽ thay bản cũ của chính file đó.</p>'+kkBkBox(BK):''}
+  ${bb.length?`<div class="k">${bb.map(o=>kpi(o.b,o.bk,(S.lang==='en'?`inventoried ${o.done}/${o.tot} (incl. ${o.bk} force majeure)`:S.lang==='ht'?`envantorye ${o.done}/${o.tot} (ladan l ${o.bk} fòs majè)`:`đã kiểm kê ${o.done}/${o.tot} (gồm ${o.bk} bất khả kháng)`))).join('')}</div>`:''}
   ${L.length?tbl('kkbk',[{h:'Trạm',k:'site',l:1,f:x=>`<b>${esc(x.site)}</b>${x.inGK?'':' <span class="tag acc">Ngoài giao khoán</span>'}`},{h:'Chi nhánh',k:'b',l:1},{h:'Lý do / ghi chú',l:1,v:x=>x.bkk.note,f:x=>esc(x.bkk.note)},{h:'Ngày ghi nhận',l:1,v:x=>x.bkk.d,f:x=>vnd(x.bkk.d)},{h:'Đã có dòng kiểm kê',k:'n',f:x=>x.n||''}],L,{click:x=>kkOpen(x)}):'<p class="mu">Chưa có trạm bất khả kháng.</p>'}</div>`;
-  if(S.admin){$('#kbI').onclick=kkBkImp;$('#kbT').onclick=()=>{const wb=XLSX.utils.book_new();addSheet(wb,'BatKhaKhang',[['Mã trạm','Chi nhánh','Lý do','Ngày'],['NOR0123','NOR','Đường bị chặn, không vào được trạm',vnd(ymd(new Date()))]],[14,12,46,12]);xWrite(wb,'Mau_tram_bat_kha_khang.xlsx',false)};const d=$('#kbD');if(d)d.onclick=async()=>{if(!confirm('Xoá toàn bộ danh sách trạm bất khả kháng?'))return;await ST.set('kkbkk',{t:Date.now(),file:'',rows:[]});KKX.bkk=null;await kkBkGet(1);kkRender()}}}
+  if(S.admin){$('#kbI').onclick=kkBkImp;$('#kbT').onclick=()=>{const wb=XLSX.utils.book_new();addSheet(wb,'BatKhaKhang',[['Mã trạm','Chi nhánh','Lý do','Ngày'],['NOR0123','NOR','Đường bị chặn, không vào được trạm',vnd(ymd(new Date()))]],[14,12,46,12]);xWrite(wb,'Mau_tram_bat_kha_khang.xlsx',false)};const d=$('#kbD');if(d)d.onclick=()=>{if(confirm(trS('Xoá toàn bộ danh sách trạm bất khả kháng?')))kkBkDel(null)};$$('[data-kbd]').forEach(x=>x.onclick=()=>{if(confirm(trS('Xoá file này khỏi danh sách bất khả kháng?')))kkBkDel(+x.dataset.kbd)})}}
  else if(KKX.sub==='mh'){box.innerHTML=`<div class="card"><h3>Mã hàng sai lệch nhiều nhất <small>${A.items.length} mã · bấm dòng để xem từng trạm</small></h3>${tbl('kkm',[{h:'Mã hàng',k:'code',l:1},{h:'Tên hàng',l:1,k:'nm',f:x=>kkNmC(x.nm,x.code)},{h:'SL thiếu',k:'thieu',f:x=>x.thieu?`<span class="red">${Q(x.thieu)}</span>`:''},{h:'SL thừa',k:'thua',f:x=>x.thua?Q(x.thua):''},...(A.hasPrice?[{h:'Giá trị thiếu',k:'vt',f:x=>x.vt?`<span class="red">${C(x.vt)}</span>`:''},{h:'Giá trị thừa',k:'vx',f:x=>x.vx?C(x.vx):''}]:[]),{h:'Số trạm',k:'n'}],A.items,{sk:A.hasPrice?4:2,click:x=>kkRowsDr(trS('Mã hàng')+' '+x.code+' – '+x.nm,kkPick(A,'A','sai','',r=>r.code===x.code),1)})}</div>`}
  else if(KKX.sub==='nv'){box.innerHTML=`<div class="card"><h3>Người kiểm kê <small>${A.ppl.length} người · bấm dòng để xem trạm</small></h3>${tbl('kkp',[{h:'Người kiểm kê',k:'p',l:1},{h:'Chi nhánh',k:'b',l:1},{h:'Số trạm',k:'st'},{h:'Đã xong',k:'done'},{h:'Số dòng',k:'rows'},{h:'Dòng sai lệch',k:'bad',f:x=>x.bad?`<span class="red">${x.bad}</span>`:''},{h:'Ngày đầu',k:'first',l:1,f:x=>kkD(x.first)},{h:'Lần cuối',k:'last',l:1,f:x=>x.last?vnd(x.last.slice(0,10))+' '+x.last.slice(11):''}],A.ppl,{sk:2,click:x=>kkStDr(trS('Người kiểm kê')+': '+x.p,A.st.filter(s=>s.ppl.includes(x.p)))})}</div>`}
  else if(KKX.sub==='sai'){box.innerHTML=`<div class="card"><h3>Thiết bị đang nằm ở trạm khác <small>${A.mis.length} dòng · theo ghi chú "Currently at station…" của người kiểm kê</small></h3>${tbl('kks',[{h:'Trạm kiểm kê',v:x=>x.s.site,l:1,f:x=>kkA(esc(x.s.site),'tram:'+x.s.k)},{h:'Chi nhánh',v:x=>x.s.b,l:1,f:x=>x.s.b},{h:'Mã hàng',v:x=>x.r.code,l:1,f:x=>esc(x.r.code)},{h:'Tên hàng',l:1,v:x=>x.r.nm,f:x=>kkNmC(x.r.nm,x.r.code)},{h:'Serial',v:x=>x.r.ser,l:1,f:x=>esc(x.r.ser)},{h:'Đang ở trạm',v:x=>x.r.at,l:1,f:x=>`<b><a href="#" data-go="st:${esc(x.r.at)}">${esc(x.r.at)}</a></b>`},{h:'Tủ',v:x=>x.r.cab,l:1,f:x=>esc(x.r.cab)},{h:'Người kiểm kê',v:x=>x.r.who,l:1,f:x=>esc(x.r.who)}],A.mis,{sk:0,sd:1})}</div>`}
@@ -3628,7 +3676,7 @@ function refreshSel(){freshUpd();const ss=[...D.idx.snaps].reverse();$('#fB').in
  $('#fA').innerHTML='<option value="">(không so sánh)</option>'+ss.filter(s=>s.d<S.B).map(s=>`<option value="${s.d}" ${s.d===S.A?'selected':''}>${vnd(s.d)}</option>`).join('');
  $('#fBr').innerHTML='<option value="">Tất cả chi nhánh</option>'+BRS.map(b=>`<option ${b===S.br?'selected':''}>${b}</option>`).join('');
  $$('#unit button').forEach(b=>b.classList.toggle('on',b.dataset.u===S.unit));menu()}
-async function reloadAll(){if(LOCKED)return;D.snaps={};D.mov={};D.plans={};KHM=null;CMP.key='';const[c,ix,ms,gk,nm,no,gm]=await Promise.all(['cfg','idx','master','giaokhoan','names','norm','gkmap'].map(k=>ST.get(k)));if(c)S.cfg={...CFG0,...c};buildEQ();D.idx=Object.assign(IDX0(),ix||{});D.master=ms;D.gk=gk;GKROWS=D.gk?D.gk.rows:null;buildR(D.master);D.names=nm||{};D.norm=no;D.gkmap=gm||{};GKC.k='';pickPeriods();
+async function reloadAll(){KKX.bkk=null;KKX.base=null;if(LOCKED)return;D.snaps={};D.mov={};D.plans={};KHM=null;CMP.key='';const[c,ix,ms,gk,nm,no,gm]=await Promise.all(['cfg','idx','master','giaokhoan','names','norm','gkmap'].map(k=>ST.get(k)));if(c)S.cfg={...CFG0,...c};buildEQ();D.idx=Object.assign(IDX0(),ix||{});D.master=ms;D.gk=gk;GKROWS=D.gk?D.gk.rows:null;buildR(D.master);D.names=nm||{};D.norm=no;D.gkmap=gm||{};GKC.k='';pickPeriods();
  if(S.B)await Promise.all([loadSnap(S.A),loadSnap(S.B)].concat(S.A?['x','w'].flatMap(t=>D.idx.months[t].filter(m=>m>=S.A.slice(0,7)&&m<=S.B.slice(0,7)).map(m=>loadMov(t,m))):[]));refreshSel();svUpd();await show(S.tab)}
 /* tìm kiếm chung */
 function gSearch(q){q=noAcc(q.trim());if(q.length<2)return[];const o=[];
